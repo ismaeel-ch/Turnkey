@@ -32,11 +32,22 @@ Every video except Why Turnkey has an English subtitle file beside it.
 | [turnkey-platform-vision.pdf](slides/turnkey-platform-vision.pdf)   | PDF, opens in the browser    |
 | [turnkey-platform-vision.pptx](slides/turnkey-platform-vision.pptx) | PowerPoint, download to open |
 
+## How it was built
+
+Every change went through the same GitHub flow a software house would use: an issue, a branch, a pull request, CI
+checks, a squash merge, and a release that deploys and tags the live site. Read
+[How Turnkey was built on GitHub](github-practice.md) for the flow, the workflows and the counts, or look directly at
+the [issues](https://github.com/ismaeel-ch/Turnkey/issues?q=is%3Aissue),
+[pull requests](https://github.com/ismaeel-ch/Turnkey/pulls?q=is%3Apr+is%3Amerged),
+[Actions runs](https://github.com/ismaeel-ch/Turnkey/actions), [releases](https://github.com/ismaeel-ch/Turnkey/releases)
+and [CHANGELOG](../CHANGELOG.md).
+
 ## Research and documents
 
 | Document                                                         | What it is                                                              |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | [Platform vision brief](research/platform-vision-brief.md)       | The research behind the slides and video, with market facts and sources |
+| [How it was built on GitHub](github-practice.md)                 | Issues, pull requests, CI, releases and live checks, with counts        |
 | [Every feature](../docs/FEATURES.md)                             | Each Turnkey feature with a screenshot and where to find it in the app  |
 | [Main README](../README.md)                                      | What Turnkey is, the two-minute walk, how it is built, how to run it    |
 | [Hackathon criteria and evidence](../docs/hackathon/criteria.md) | Each judging criterion and where the evidence is                        |
