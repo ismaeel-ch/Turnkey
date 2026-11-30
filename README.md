@@ -8,6 +8,9 @@ version.
 
 **Live app:** https://turnkey-bay.vercel.app/ (no login; **Demo** replays saved builds and calls no model)
 
+**For judges:** every video, slide deck and document is in one folder, [judges/](judges/README.md), with a 10-minute
+review path.
+
 ![A clinic sentence is typed on Home, the Planner asks one question, the plan appears, Build it starts seven steps that turn to Done, and the built CareDesk app opens on a welcome for the receptionist](docs/images/demo.gif)
 
 _From one sentence to the running app, played at twice its speed: question, plan, build, first use. In Demo the
@@ -240,6 +243,37 @@ To see Live agents build from your own words, leave **Live** on and type a sente
 its questions and writes the plan with real model calls, and the build follows the plan you approve. Each Live
 session is capped at 40 model calls.
 
+## Every feature, with pictures
+
+[`docs/FEATURES.md`](docs/FEATURES.md) lists everything Turnkey does, with a screenshot for each part. In short:
+
+- **Demo and Live.** One switch in the title bar. Demo replays saved builds with no model calls and works offline;
+  Live sends your sentence to a real model and the agents build for real. Switch at any time; Live follows your
+  connection and says plainly when no model is connected.
+- **Guided build and the agent team:** question cards, a plan in plain words, Build it, then five to eight agents
+  with checks after every step, a Tester that sends failures back, approvals, and the run as steps, canvas,
+  timeline, log or meeting.
+- **The built app:** sign-in per person, fourteen view types, calculated fields and rules, step-by-step forms, a
+  welcome and tour for each person, removable demo data, its own Settings page, and agent teams inside some apps.
+- **Releases:** 1.0 after every test passes, changes in a draft you try first, 1.0.1, 1.1 or 2.0, Versions with Go
+  back, Undo, Redo and Version history.
+- **Share, install, download:** a short link or a long self-contained link that opens the app on its own; install
+  Turnkey or any built app on a computer or phone under its own name and icon; download the deliverable as
+  Markdown, PDF, web page, the SQLite database or a zip; backup and restore.
+- **Phone and tablet layouts, tabs and workspaces, command palette and shortcuts, light and dark theme, debug
+  mode, and guard rails** that keep the public site within its budget.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/features/share.png" alt="Share CareDesk: what people start with, how they open it, the link and Copy link"></td>
+    <td width="50%"><img src="docs/features/shared-app.png" alt="CareDesk opened from its link on its own, with an Install bar on top"></td>
+  </tr>
+  <tr>
+    <td><em>Share a released app by a short or a self-contained link.</em></td>
+    <td><em>Whoever opens it gets the app alone, can install it, and keeps their records in their own browser.</em></td>
+  </tr>
+</table>
+
 ## What is in it
 
 - **Guided build:** a sentence opens an interview (up to five question cards from the Planner, each with a usual
@@ -284,11 +318,28 @@ the cheaper model tier. `/api/health` shows the calls and the spend so far.
 
 (Counted: 568 characters.) Evidence for each rule and criterion: [`docs/hackathon/criteria.md`](docs/hackathon/criteria.md).
 
+## How it was built
+
+Every change went through ordinary GitHub practice: an issue, a branch, a pull request with CI checks, a squash merge,
+and a release that deploys. By submission that was 110 issues, 199 merged pull requests and 31 tagged releases, each
+described in [`CHANGELOG.md`](CHANGELOG.md).
+
+- **CI:** [`ci.yml`](.github/workflows/ci.yml) runs the secrets scan, lint, strict type check, unit tests, build and 15
+  browser flows on each pull request before it merges.
+- **CD:** [`release.yml`](.github/workflows/release.yml) deploys a release to Vercel, checks `/api/health`, then tags it
+  and publishes the GitHub release. The live site changes only through a release.
+- **Live checks:** [`live-check.yml`](.github/workflows/live-check.yml) and [`judge-walk.yml`](.github/workflows/judge-walk.yml)
+  test the public site after each deploy.
+
+The full flow, with links and counts: [`docs/hackathon/github-practice.md`](docs/hackathon/github-practice.md).
+
 ## More documents
 
+- [`docs/FEATURES.md`](docs/FEATURES.md): every feature, with screenshots
 - [`docs/architecture/overview.md`](docs/architecture/overview.md): diagrams of how it is built
 - [`docs/adr/`](docs/adr/README.md): the ten design decisions and why
 - [`docs/architecture/ag-ui.md`](docs/architecture/ag-ui.md): how agents stream their steps over AG-UI
+- [`docs/hackathon/github-practice.md`](docs/hackathon/github-practice.md): how every change went through issues, pull requests, CI and releases
 - [`docs/hackathon/submission.md`](docs/hackathon/submission.md): what goes into the submission form
 - [`docs/hackathon/demo-video.md`](docs/hackathon/demo-video.md): the demo video script and shot list
 - [`docs/hackathon/criteria.md`](docs/hackathon/criteria.md) and [`use-cases.md`](docs/hackathon/use-cases.md)

@@ -6,7 +6,7 @@ git history of every branch, and the kickoff deck's Level 1 rules and Level 2 fi
 (`/mnt/project-files/artifacts/hackathon/agent-a-thon-kickoff.txt`). Earlier runs are in `checklist.md`.
 
 **Result: every filter check passes on the code and the live site, with one rule the owner should decide on before
-submitting: the deployed site calls Claude with a direct Anthropic key, not the SSI LiteLLM key (see "For Ismaeel").**
+submitting: the deployed site calls Claude with a direct Anthropic key, not the hackathon LiteLLM key (see "For Ismaeel").**
 
 ## Level 2 filter
 

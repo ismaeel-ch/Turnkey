@@ -122,7 +122,20 @@ button.card:hover{box-shadow:var(--shadow8);border-color:var(--colorNeutralStrok
 /* the prompt box is the field's frame, so Fluent's own frame and focus underline are dropped inside it */.prompt .fui-Textarea.tk-textarea{border:0;background:transparent}.prompt .fui-Textarea.tk-textarea::after{display:none}
 .prompt .textarea{border:0;box-shadow:none;resize:none;font-size:var(--fontSizeBase400);line-height:var(--lineHeightBase400);padding:8px 10px;background:transparent}.prompt-bar{display:flex;align-items:center;gap:8px;padding:4px 4px 2px 8px;flex-wrap:wrap}
 .tpl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.tpl,.fui-Card.tpl{display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px}
-.apps{display:flex;flex-direction:column;gap:8px}.app-row,.fui-Card.app-row{display:flex;flex-direction:row;align-items:center;gap:12px;padding:6px 8px 6px 6px}.app-open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;border:0;background:none;text-align:left;padding:6px;border-radius:var(--borderRadiusLarge)}.app-open:hover{background:var(--colorSubtleBackgroundHover)}
+
+/* Your apps: a grid of Fluent cards. Header (logo, name, description cut to two lines) on top; badges, size and age on
+   the left of the footer, Share, Duplicate and Delete on its right. Grid, not flex, so the card keeps its shape whatever
+   flex direction Fluent's own Card class sets. */
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:12px}
+.apps .fui-Card.app-row,.apps .app-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"open open" "facts actions";align-items:center;gap:8px 12px;min-width:0;padding:12px 12px 8px}
+.app-row .app-open{grid-area:open;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:12px;width:100%;min-width:0;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:4px;border-radius:var(--borderRadiusLarge);cursor:pointer}
+.ac-head{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0;text-align:left}
+.ac-name{font-size:var(--fontSizeBase400);line-height:var(--lineHeightBase400);font-weight:var(--fontWeightSemibold);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac-desc{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ac-facts{grid-area:facts;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0;padding-left:4px}
+.ac-meta{flex:1 0 100%;min-width:0}
+.ac-actions{grid-area:actions;display:flex;align-items:center;gap:2px;align-self:end}
+.app-open:hover{background:var(--colorSubtleBackgroundHover)}
 
 /* workspace */
 .work{flex:1;min-width:0;min-height:0;display:flex;position:relative}.work-main{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -279,10 +292,11 @@ button.card:hover{box-shadow:var(--shadow8);border-color:var(--colorNeutralStrok
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 
 /* ---------- data explorer: one table, many views ---------- */
-/* The view tabs and the list's actions share one row: the tabs scroll sideways when they do not fit, so More views,
-   Filter and Copy CSV always stay in sight and the row never wraps. */
+/* The view tabs and the list's actions share one row: the tabs scroll sideways when they do not fit (no overflow menu),
+   so Filter and Copy CSV always stay in sight and the row never wraps. A soft fade marks the side with more tabs. */
 .vx-bar{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:0 8px;background:var(--colorNeutralBackground1);border-radius:var(--borderRadiusXLarge);box-shadow:var(--shadow2)}
-.vswitch{display:flex;align-items:center;gap:2px;min-width:0;flex:1 1 0;overflow:hidden}.vs-i{display:inline-flex;flex:none}.vs-over{display:inline-flex;flex:none}
+.vswitch{display:flex;align-items:center;gap:2px;min-width:0;flex:1 1 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}.vswitch::-webkit-scrollbar{display:none}
+.vswitch.fade-e{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent)}.vswitch.fade-s{-webkit-mask-image:linear-gradient(to right,transparent,#000 32px);mask-image:linear-gradient(to right,transparent,#000 32px)}.vswitch.fade-s.fade-e{-webkit-mask-image:linear-gradient(to right,transparent,#000 32px,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,transparent,#000 32px,#000 calc(100% - 32px),transparent)}
 .vs-tabs{display:flex;gap:2px;min-width:0;flex:none}
 
 
@@ -291,8 +305,6 @@ button.card:hover{box-shadow:var(--shadow8);border-color:var(--colorNeutralStrok
 .vs-b::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:var(--borderRadiusMedium) var(--borderRadiusMedium) 0 0;background:transparent}.vs-b:hover{color:var(--colorNeutralForeground1)}.vs-b:hover::after{background:var(--colorNeutralStroke1)}
 .vs-b:focus-visible{outline:2px solid var(--colorStrokeFocus2);outline-offset:-2px}
 .vs-b.on{color:var(--colorNeutralForeground1);font-weight:var(--fontWeightSemibold)}.vs-b.on .ic{color:var(--acc-mark)}.vs-b.on::after{background:var(--acc-mark)}
-.vswitch .menu-wrap{flex:none}
-.vswitch .vs-more.fui-Button{min-width:32px;width:32px;height:32px;padding:0;border:0;border-radius:var(--borderRadiusMedium);color:var(--colorNeutralForeground2)}.vswitch .vs-more.fui-Button::after{content:none}.vswitch .vs-more.fui-Button:hover{background:var(--colorSubtleBackgroundHover)}
 .vx-acts{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto;padding-left:8px;border-left:1px solid var(--colorNeutralStroke2)}
 .vx-acts .btn.fui-Button{height:32px;min-width:0}
 .vx-count{margin-left:2px}
@@ -467,7 +479,7 @@ button.card:hover{box-shadow:var(--shadow8);border-color:var(--colorNeutralStrok
   .app-head{min-height:52px;padding:env(safe-area-inset-top) 8px 0 12px}.app-name{font-size:var(--fontSizeBase400);line-height:var(--lineHeightBase400)}.persona{padding:4px;border-radius:var(--borderRadiusCircular)}
   .app-main{overscroll-behavior:contain}.scr{padding:12px 12px 92px;gap:10px}.scr-head{flex-wrap:wrap;gap:8px}.scr-head h2{display:none}.scr-head .search{flex:1 1 100%;order:3}.scr-head .search .input{width:100%}
   .fab{position:absolute;right:16px;bottom:16px;z-index:4;height:56px;min-width:56px;border-radius:var(--borderRadiusCircular);padding:0 20px;box-shadow:var(--shadow16);background:var(--acc);border-color:transparent;color:var(--acc-on);font-size:var(--fontSizeBase300)}.fab .ic{width:24px;height:24px}
-  .vx-bar{gap:6px;padding:0 4px}.vs-b{height:44px;padding:0 12px}.vswitch .vs-more.fui-Button{width:36px;min-width:36px;height:36px}.vx-acts .btn.fui-Button{height:36px;min-width:36px;padding:0 8px}
+  .vx-bar{gap:6px;padding:0 4px}.vs-b{height:44px;padding:0 12px}.vx-acts .btn.fui-Button{height:36px;min-width:36px;padding:0 8px}
   .vopts{gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}.vopts::-webkit-scrollbar{display:none}.vopts>*{flex:none}.only-c{display:inline-flex}
   .btn{height:40px;padding:0 12px}.btn.sm{height:36px;padding:0 12px;font-size:var(--fontSizeBase300)}.btn.icon{width:40px}.btn.icon.sm{width:36px}.input,.select,.textarea{min-height:44px;font-size:var(--fontSizeBase400)}.input.sm,.select.sm{min-height:36px;font-size:var(--fontSizeBase300)}
   .tbl-wrap{overflow:visible}.tbl,.tbl tbody,.tbl tfoot{display:block}.tbl thead{display:none}
@@ -503,7 +515,7 @@ button.card:hover{box-shadow:var(--shadow8);border-color:var(--colorNeutralStrok
   .dhead{padding:16px 12px 8px 16px}.dbody{padding:4px 16px 12px}.dfoot{padding:10px 16px 12px}.dfoot .btn{flex:1}.share-grid,.guide-list{grid-template-columns:minmax(0,1fr)}
   .toasts{left:12px;right:12px;width:auto;bottom:calc(76px + env(safe-area-inset-bottom))}
   .work.phone .chat{position:static;width:auto;flex:1;border-left:0;box-shadow:none;z-index:auto}.work.phone .chat-head .btn.icon{display:none}
-  .home-in{padding:20px 12px 40px;gap:10px}.tpl-grid{grid-template-columns:minmax(0,1fr)}.app-row,.fui-Card.app-row{flex-wrap:wrap;gap:6px}.app-open{flex:1 1 100%}.prompt-bar .btn.primary{flex:1}
+  .home-in{padding:20px 12px 40px;gap:10px}.tpl-grid{grid-template-columns:minmax(0,1fr)}.apps{grid-template-columns:minmax(0,1fr)}.prompt-bar .btn.primary{flex:1}
   .build{padding:12px;gap:10px}.build-sum{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.build-sum .kpi.mini{padding:6px 8px;gap:0}.build-sum .kpi.mini .kpi-v{font-size:var(--fontSizeBase400);line-height:var(--lineHeightBase400);white-space:nowrap}.build-sum .kpi-s{display:none}
   .build-bar{gap:8px;flex-wrap:nowrap}.build-bar .seg .fui-Button__icon{display:none}.build-bar .seg button.fui-Button{padding:0 10px}.build-bar>.btn{flex:none}
   .home::after,.build::after,.release-in::after,.tests-view::after,.launch::after{content:"";display:block;flex:none;height:var(--toasts-h,0px)} /* room to scroll the last item clear of the toasts */.flow-wrap{padding:8px;gap:8px}.flow-canvas.narrow{height:calc(100dvh - 420px);min-height:320px}.flow-foot{gap:8px}.fl-key{font-size:var(--fontSizeBase200)}.orch{display:none}

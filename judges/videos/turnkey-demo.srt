@@ -1,0 +1,55 @@
+1
+00:00:00,300 --> 00:00:11,569
+Software houses and their clients need small business apps: a sprint board, a leave form, a clinic desk. Turnkey builds one from one sentence, and you don't need to know how apps are made.
+
+2
+00:00:12,170 --> 00:00:21,169
+First, the Planner agent says what it understood and asks only what changes the app. Each question has a usual choice, and I can skip any of them.
+
+3
+00:00:21,770 --> 00:00:33,310
+The plan is in plain words: three kinds of people, three lists, six stages, and a table of who can see what. Code picks the team from the plan, and nothing is built until I say so.
+
+4
+00:00:33,910 --> 00:00:45,790
+Each agent does one job and hands it on. Code checks every hand-off: here the List builder's first try was sent back and fixed. All 142 checks pass before the app is called ready.
+
+5
+00:00:46,390 --> 00:00:53,410
+The app greets each person for their own job and shows them around. The doctor and the manager get their own welcome.
+
+6
+00:00:54,010 --> 00:01:00,800
+It starts with made-up records to try, marked Demo. One press clears them, and the app is ready for real work.
+
+7
+00:01:01,400 --> 00:01:10,960
+I release version 1.0 right here in the chat. Then I change it just by asking. I get a plan first, and nothing changes until I say go ahead.
+
+8
+00:01:11,560 --> 00:01:24,060
+The change goes into a draft only I can see, and people keep 1.0 meanwhile. When it works, I say release, and it goes out as 1.1. Every version keeps its tests, and I can go back.
+
+9
+00:01:24,660 --> 00:01:33,220
+Here's the same machinery in more detail. Behind the steps is a LangGraph workflow I can edit, with a check gate after every agent.
+
+10
+00:01:33,820 --> 00:01:45,020
+The Tester caught the Rules builder letting a bid manager delete a tender, which the brief forbids. It was repaired and every test passes. The meeting view shows the one at work as the speaker.
+
+11
+00:01:45,619 --> 00:01:57,309
+Apps can have agent teams of their own. The Qualifier scores the tender, Pricing works out three prices, the run stops so a person can add a condition, and the Red team gives the verdict.
+
+12
+00:01:57,909 --> 00:02:11,329
+Some apps work things out, like the ones a software house runs on itself. Hours are priced at each project's rate and wait for the lead's approval, invoices add up, and the twelve-hour limit is a setting the owner can change.
+
+13
+00:02:11,930 --> 00:02:19,269
+Every step streams over AG-UI. Debug mode shows each event, tool call, SQL statement and model call.
+
+14
+00:02:19,870 --> 00:02:27,100
+Turnkey. Say what the work is, answer a few questions, get the whole app. It's live at turnkey-bay.vercel.app.

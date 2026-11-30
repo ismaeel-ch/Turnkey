@@ -20,7 +20,7 @@ in your issue.
 1. README: what Turnkey is in two sentences, a screenshot, the live URL, how the agents work together (with a diagram), how to run it with any model key or with none, the hackathon summary of up to 600 characters, links to the rest.
 2. Architecture, with Mermaid diagrams that render on GitHub: system context, containers, the build workflow as a sequence, an agent step, a team run, a change from chat, the data model, the deployment pipeline.
 3. Decision records for each numbered decision in `docs/PLAN.md` section 2: context, decision, consequences, half a page each.
-4. `docs/hackathon/criteria.md`: each filter check and each of the five criteria, with the evidence in this repo and in the live app. `docs/hackathon/use-cases.md`: the three quests as three apps, the bidding desk, and where SSI teams and clients would use Turnkey.
+4. `docs/hackathon/criteria.md`: each filter check and each of the five criteria, with the evidence in this repo and in the live app. `docs/hackathon/use-cases.md`: the three quests as three apps, the bidding desk, and where a software house and its clients would use Turnkey.
 5. Source material: `docs/PLAN.md`, the code, and the design documents the supervisor points you to. Describe what exists. Mark planned things as planned.
 
 ## Done means

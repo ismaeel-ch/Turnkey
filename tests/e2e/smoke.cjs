@@ -205,8 +205,8 @@ async function waitBuilt(page, ms) {
   );
 }
 
-/** The row under a list page's title, on the sample just built: the view tabs, Filter and Copy CSV on one low row, with the More views menu only
- *  when some tabs do not fit. This also proves the browser runs this release's code, not an older copy. The picture
+/** The row under a list page's title, on the sample just built: the view tabs, Filter and Copy CSV on one low row, with no "..."
+ *  overflow menu (tabs that do not fit scroll sideways). This also proves the browser runs this release's code, not an older copy. The picture
  *  of the row is printed into the log as base64 between ::group:: lines, for anyone who cannot download the job's files. */
 async function viewTabsBar(page) {
   const name = 'the view tabs bar on a list page is one tidy row';
@@ -222,13 +222,13 @@ async function viewTabsBar(page) {
         shown = all.filter((e) => e.offsetParent),
         tab = box(shown[0]),
         bar = box(document.querySelector('.vx-bar')),
-        more = document.querySelector('.vswitch .vs-more'),
+        menu = document.querySelector('.vswitch .menu-wrap, .vswitch [aria-haspopup]'),
         acts = [...document.querySelectorAll('.vx-acts > button, .vx-acts > .menu-wrap > button')].map(box);
       if (!tab || acts.length !== 2) return { ok: false, found: { tab: !!tab, acts: acts.length } };
       const mid = (r) => Math.round(r.top + r.height / 2);
       const row = acts.every((r) => Math.abs(mid(r) - mid(tab)) <= 1);
-      const moreOnlyWhenNeeded = !!more === shown.length < all.length;
-      return { ok: row && moreOnlyWhenNeeded && bar.height < 60, row, moreOnlyWhenNeeded, bar: Math.round(bar.height), tabs: shown.length + ' of ' + all.length };
+      const noMenu = !menu && shown.length === all.length;
+      return { ok: row && noMenu && bar.height < 60, row, noMenu, bar: Math.round(bar.height), tabs: shown.length + ' of ' + all.length };
     });
     const head = await page.locator('.scr.vx').first().boundingBox();
     if (head) {

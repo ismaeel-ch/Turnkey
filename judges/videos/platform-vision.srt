@@ -1,0 +1,79 @@
+1
+00:00:00,500 --> 00:00:05,040
+Turnkey. One sentence in, a working business app out. And that is only the start.
+
+2
+00:00:06,200 --> 00:00:17,290
+In a software house, every project starts by building the same things again: roles, approvals, statuses, screens and tests. Only then do engineers reach the part that is special.
+
+3
+00:00:18,500 --> 00:00:26,290
+Meanwhile, finance and HR wait months for a real app, or live in spreadsheets, with no rules on who can see or change what.
+
+4
+00:00:27,500 --> 00:00:38,440
+AI app builders are fast, but leaders do not trust them. In one 2026 survey, ninety-three percent of tech leaders were concerned about AI-coded apps in production.
+
+5
+00:00:39,600 --> 00:00:46,020
+Turnkey closes that gap, and it works today. A finance manager types one sentence about expense claims.
+
+6
+00:00:47,200 --> 00:00:53,410
+A Planner agent asks only the questions that change the app. Here: is it for just you, or for a company?
+
+7
+00:00:54,600 --> 00:01:01,450
+Then a plan in plain words: who uses it, what it keeps, who can see and do what. Nothing is built until you say so.
+
+8
+00:01:02,600 --> 00:01:08,000
+A team of agents builds it. Code checks every hand-off, and failed work goes back for repair.
+
+9
+00:01:09,200 --> 00:01:11,650
+The owner can watch that workflow, and change it.
+
+10
+00:01:13,200 --> 00:01:20,650
+All one hundred and sixty tests pass. The manager signs in and finds claims waiting, with approve, send back and reject.
+
+11
+00:01:21,900 --> 00:01:31,090
+HR describes leave requests the same way, and gets approvals, balances and a team calendar. A build takes a minute or two and costs about ten cents.
+
+12
+00:01:32,300 --> 00:01:35,610
+So the same engine can do three jobs for a software house.
+
+13
+00:01:36,800 --> 00:01:47,620
+First, it speeds up our engineers. Turnkey drafts the routine part. The plan becomes the scope, the tests become acceptance criteria, and engineers focus on the hard part.
+
+14
+00:01:48,800 --> 00:01:56,950
+Second, a base for our own industry products. Each sample, a clinic, an order desk, dispatch, billing, is the seed of a product we can sell.
+
+15
+00:01:58,200 --> 00:02:08,700
+Third, internal teams build their own apps. Finance builds expense claims and purchase requests, HR builds leave and onboarding, inside limits IT sets once.
+
+16
+00:02:09,900 --> 00:02:19,990
+Why trust it? A plan is approved first. Rules are enforced. Every release is tested, versioned, and can be rolled back. And nothing a model writes is run as code.
+
+17
+00:02:21,200 --> 00:02:34,550
+And every part can grow: a skill library with the company's own policies, saved workflows, new agents described in chat, and connectors to company systems through MCP. Each new part plugs into the same checks.
+
+18
+00:02:35,800 --> 00:02:43,590
+Today it is a working prototype. Next come company sign-in, a shared database, and connectors to finance and HR systems.
+
+19
+00:02:44,800 --> 00:02:52,710
+We propose a four-week pilot: one finance app and one HR app, ten people each, measuring the time from request to a working app.
+
+20
+00:02:53,900 --> 00:02:57,040
+Turnkey. Describe it. Approve the plan. Use it today.

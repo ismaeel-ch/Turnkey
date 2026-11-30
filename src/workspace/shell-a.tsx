@@ -488,70 +488,74 @@ export function Home() {
             <Card key={a.id} className="card app-row">
               <button className="app-open" onClick={() => openTab(a.id)}>
                 <AppLogo app={a} size={36} />
-                <span className="col gap0 grow">
-                  <strong>{a.name}</strong>
-                  <span className="t-cap muted ellipsis">{a.request}</span>
+                <span className="ac-head">
+                  <strong className="ac-name">{a.name}</strong>
+                  <span className="t-cap muted ac-desc">{a.request}</span>
                 </span>
               </button>
-              {a.def.team && (
-                <span className="badge b-outline hide-sm">
-                  <Icon n="bot" s="12" />
-                  {a.def.team.agents.length}
-                  {' agents'}
+              <div className="ac-facts">
+                {a.def.team && (
+                  <span className="badge b-outline">
+                    <Icon n="bot" s="12" />
+                    {a.def.team.agents.length}
+                    {' agents'}
+                  </span>
+                )}
+                <span
+                  className={
+                    'badge b-' +
+                    (a.status === 'ready'
+                      ? isDirty(a)
+                        ? 'warning'
+                        : 'success'
+                      : a.status === 'failed'
+                        ? 'danger'
+                        : RUNS[a.id]
+                          ? 'info'
+                          : 'warning')
+                  }
+                >
+                  {RUNS[a.id]
+                    ? 'Building'
+                    : a.status === 'ready' && relOf(a)
+                      ? isDirty(a)
+                        ? 'Draft · ' + relOf(a)?.v + ' is out'
+                        : 'Version ' + relOf(a)?.v
+                      : cap(a.status)}
                 </span>
-              )}
-              <span
-                className={
-                  'badge b-' +
-                  (a.status === 'ready'
-                    ? isDirty(a)
-                      ? 'warning'
-                      : 'success'
-                    : a.status === 'failed'
-                      ? 'danger'
-                      : RUNS[a.id]
-                        ? 'info'
-                        : 'warning')
-                }
-              >
-                {RUNS[a.id]
-                  ? 'Building'
-                  : a.status === 'ready' && relOf(a)
-                    ? isDirty(a)
-                      ? 'Draft · ' + relOf(a)?.v + ' is out'
-                      : 'Version ' + relOf(a)?.v
-                    : cap(a.status)}
-              </span>
-              <span className="t-cap muted hide-sm">
-                {a.def.screens.length}
-                {' pages · '}
-                {a.def.tables.length}
-                {' tables · '}
-                {fmtBytes(DBX.size[a.id] || LS.size('db:' + a.id))}
-                {' · '}
-                {ago(a.updated)}
-              </span>
-              <Btn
-                className="btn subtle icon"
-                aria-label={'Share ' + a.name}
-                title="Share by link"
-                disabled={a.status !== 'ready' || !!RUNS[a.id]}
-                onClick={() => openShare(a)}
-              >
-                <Icon n="share" />
-              </Btn>
-              <Btn
-                className="btn subtle icon"
-                aria-label={'Duplicate ' + a.name}
-                title="Duplicate app with its data"
-                disabled={a.status !== 'ready' || !!RUNS[a.id]}
-                onClick={() => dup(a)}
-              >
-                <Icon n="copy" />
-              </Btn>
-              <Btn className="btn subtle icon" aria-label={'Delete ' + a.name} title="Delete app" onClick={() => del(a)}>
-                <Icon n="trash" />
-              </Btn>
+                <span className="t-cap muted ac-meta">
+                  {a.def.screens.length}
+                  {' pages · '}
+                  {a.def.tables.length}
+                  {' tables · '}
+                  {fmtBytes(DBX.size[a.id] || LS.size('db:' + a.id))}
+                  {' · '}
+                  {ago(a.updated)}
+                </span>
+              </div>
+              <div className="ac-actions">
+                <Btn
+                  className="btn subtle icon"
+                  aria-label={'Share ' + a.name}
+                  title="Share by link"
+                  disabled={a.status !== 'ready' || !!RUNS[a.id]}
+                  onClick={() => openShare(a)}
+                >
+                  <Icon n="share" />
+                </Btn>
+                <Btn
+                  className="btn subtle icon"
+                  aria-label={'Duplicate ' + a.name}
+                  title="Duplicate app with its data"
+                  disabled={a.status !== 'ready' || !!RUNS[a.id]}
+                  onClick={() => dup(a)}
+                >
+                  <Icon n="copy" />
+                </Btn>
+                <Btn className="btn subtle icon" aria-label={'Delete ' + a.name} title="Delete app" onClick={() => del(a)}>
+                  <Icon n="trash" />
+                </Btn>
+              </div>
             </Card>
           ))}
         </div>
@@ -1009,11 +1013,16 @@ export function Workspace({ app }: { app: AppRecord }) {
             </Btn>
           )}
           <Menu
-            title="More"
+            title="More actions"
             btn={{
-              cls: 'btn subtle icon',
+              cls: 'btn subtle sm',
               label: 'More actions',
-              body: <Icon n="more" />,
+              body: (
+                <>
+                  More
+                  <Icon n="chevDown" s="16" />
+                </>
+              ),
             }}
             items={more}
           />
