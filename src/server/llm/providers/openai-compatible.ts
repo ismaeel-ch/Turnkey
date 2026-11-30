@@ -1,5 +1,5 @@
 /**
- * Any endpoint that speaks the OpenAI chat-completions API: the SSI LiteLLM gateway, OpenAI itself, OpenRouter,
+ * Any endpoint that speaks the OpenAI chat-completions API: a LiteLLM gateway, OpenAI itself, OpenRouter,
  * Azure OpenAI behind a proxy, a local Ollama. Plain fetch with streaming, no SDK.
  * Native tool calling is supported; retries and pacing come from ../http.
  *

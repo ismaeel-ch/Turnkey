@@ -28,7 +28,7 @@ async function get(request: Request) {
     commit: (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7) || null,
     live: !!provider,
     provider: provider?.id ?? null,
-    // Which model backend answers: the Claude API key, the local Claude Code command, the SSI gateway, ... Not secret.
+    // Which model backend answers: the Claude API key, the local Claude Code command, the LiteLLM gateway, ... Not secret.
     backend: backendLabel(provider),
     models: provider ? { default: provider.model('default'), quick: provider.model('quick') } : null,
     effort: provider ? EFFORT_BY_TIER : null,

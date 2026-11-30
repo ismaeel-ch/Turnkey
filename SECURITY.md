@@ -5,7 +5,7 @@ small and does not refill. This page says where the key lives, what protects it,
 
 ## Where keys live
 
-- **On Vercel**, as environment variables of the project. The deployed site uses `ANTHROPIC_API_KEY` for now; the SSI
+- **On Vercel**, as environment variables of the project. The deployed site uses `ANTHROPIC_API_KEY` for now; the LiteLLM
   gateway names (`LITELLM_BASE_URL`, `LITELLM_API_KEY`, `LITELLM_MODEL`) work the same way and take over when they are
   set and the Anthropic key is not (`src/server/llm/index.ts`, `.env.example`). Short links use `BLOB_STORE_ID` or
   `BLOB_READ_WRITE_TOKEN`. All of them are read only in server code (`src/app/api/**`, `src/server/**`).
