@@ -46,19 +46,20 @@ const describeApp = async (page, text, pick) => { await page.fill('#home-prompt'
 const ivNow = (page) => st(page, () => { const iv = window.__formwork.view().home.interview, q = (s) => document.querySelector(s), all = (s) => [...document.querySelectorAll(s)].map((x) => x.innerText.replace(/\s+/g, ' ').trim()); return iv ? { step: iv.step, attr: q('.iv') && q('.iv').dataset.step, steps: all('.iv-st'), on: (q('.iv-st[aria-current=step]') || {}).innerText, name: (q('#iv-name') || {}).innerText, sum: (q('#iv-sum') || {}).innerText, people: all('.iv-person strong'), card: q('.iv-ask') ? q('.iv-ask').dataset.card : null, demo: q('#iv-demo') ? q('#iv-demo').checked : null, demoText: (q('#iv-demo-text') || {}).innerText, n: (q('.iv-ask .iv-n') || {}).innerText, opts: all('.iv-ask .iv-opt'), answered: all('.iv-answered li'), assumed: all('.iv-assumed li'), access: Object.fromEntries([...document.querySelectorAll('.iv-access tbody tr')].map((r) => [r.querySelector('th').innerText.trim(), [...r.querySelectorAll('td')].map((c) => c.innerText.trim()).join()])), agents: [...document.querySelectorAll('.iv-agent[data-agent]')].map((x) => x.dataset.agent), plan: !!iv.plan, apps: Object.keys(window.__formwork.state().apps).length } : null; });
 const land = async (page) => { await page.waitForSelector('.app-nav .nav-i'); await page.locator('.app-nav .nav-i').nth(1).click(); await sleep(80); }; // the Overview is first now, so the page that used to open first is the second one
 const nav = (page, name) => page.locator('.app-nav .nav-i', { hasText: name }).first().click();
-// The row under a list page's title: view tabs, Filter and Copy CSV, and the More views menu only when some tabs do not fit. Measures that they sit on one row (the buttons at one height, the tabs as tall as the bar so their underline sits on its edge),
-// that More views, when it is there, is a frameless square like the tabs and holds only the hidden tabs, that the tabs never wrap, and that the bar keeps its height with the filter open.
+// The row under a list page's title: view tabs, Filter and Copy CSV. Measures that they sit on one row (the buttons at one height, the tabs as tall as the bar so their underline sits on its edge),
+// that there is no overflow ("...") menu: every fitting view is a tab, and when the row is too narrow the tabs scroll sideways inside their strip, never under Filter, with the open tab in sight.
 const vxBarLook = (page) => st(page, () => {
   const box = (e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; };
-  const bar = document.querySelector('.vx-bar'), all = [...document.querySelectorAll('.vswitch [role=tab]')], tabs = all.filter((e) => e.offsetParent), more = document.querySelector('.vswitch .vs-more'), acts = [...document.querySelectorAll('.vx-acts > .menu-wrap > button, .vx-acts > button')];
-  if (!bar || !tabs.length || acts.length !== 2) return { ok: false, missing: { bar: !!bar, tabs: tabs.length, acts: acts.length } };
-  const t = box(tabs[0]), m = more && box(more), a = acts.map(box), cs = more && getComputedStyle(more);
-  const mid = (b) => b.y + b.h / 2, row = [t, ...(m ? [m] : []), ...a].every((b) => Math.abs(mid(b) - mid(t)) <= 1), same = a.every((b) => b.h === a[0].h) && (!m || m.h === a[0].h) && t.h >= a[0].h;
-  const square = !m || (m.w === m.h && cs.borderTopWidth === '0px'), inside = a.every((b) => b.x + b.w <= box(bar).x + box(bar).w + 1) && box(tabs[tabs.length - 1]).x + box(tabs[tabs.length - 1]).w <= a[0].x;
-  const oneRow = tabs.every((e) => Math.abs(box(e).y - t.y) <= 1), moreOnlyWhenNeeded = !!more === tabs.length < all.length;
-  return { ok: row && same && square && inside && oneRow && moreOnlyWhenNeeded, row, same, square, inside, oneRow, moreOnlyWhenNeeded, shown: tabs.length, all: all.length, hidden: all.filter((e) => !e.offsetParent).map((e) => e.innerText.trim()), bar: box(bar).h, tab: t, more: m, acts: a };
+  const bar = document.querySelector('.vx-bar'), strip = document.querySelector('.vswitch'), tabs = [...document.querySelectorAll('.vswitch [role=tab]')], acts = [...document.querySelectorAll('.vx-acts > .menu-wrap > button, .vx-acts > button')];
+  if (!bar || !strip || !tabs.length || acts.length !== 2) return { ok: false, missing: { bar: !!bar, tabs: tabs.length, acts: acts.length } };
+  const t = box(tabs[0]), a = acts.map(box), s = box(strip), on = document.querySelector('.vswitch .vs-b.on');
+  const mid = (b) => b.y + b.h / 2, row = [t, ...a].every((b) => Math.abs(mid(b) - mid(t)) <= 1), same = a.every((b) => b.h === a[0].h) && t.h >= a[0].h;
+  const inside = a.every((b) => b.x + b.w <= box(bar).x + box(bar).w + 1) && s.x + s.w <= a[0].x;
+  const oneRow = tabs.every((e) => Math.abs(box(e).y - t.y) <= 1), noMenu = !strip.querySelector('.menu-wrap, [aria-haspopup]') && tabs.every((e) => e.offsetParent);
+  const onSeen = !on || (box(on).x >= s.x - 1 && box(on).x + box(on).w <= s.x + s.w + 1), scrolls = strip.scrollWidth > strip.clientWidth + 1;
+  return { ok: row && same && inside && oneRow && noMenu && onSeen, row, same, inside, oneRow, noMenu, onSeen, scrolls, all: tabs.length, bar: box(bar).h, tab: t, strip: s, acts: a };
 });
-const vtab = async (page, name) => { const t = page.locator('.vswitch [role=tab]', { hasText: name }); if (await t.isVisible()) await t.click(); else { await page.locator('.vswitch .vs-more').click(); await page.locator('.menu .mi', { hasText: name }).click(); } await sleep(90); }; // a tab that did not fit is in More views
+const vtab = async (page, name) => { await page.locator('.vswitch [role=tab]', { hasText: name }).click(); await sleep(90); }; // every fitting view is a tab; one past the edge of the strip is scrolled into view by the click
 
 async function quickStarts(browser, url) { // the two ways in from the first screen, for a judge who opens the URL cold
   for (const [intent, next] of [['sample', '.iv-ask'], ['start', '#ob-name']]) { // the welcome the server draws works before the workspace script has run
@@ -923,16 +924,10 @@ async function flowViews(browser, url) {
   await view(page, 'App'); await page.locator('.persona-btn').nth(5).click(); await land(page); await page.waitForSelector('.kb-col'); await nav(page, 'Schedule'); await page.waitForSelector('.cal-grid');
   const tabs = (await page.locator('.vswitch [role=tab]').allInnerTexts()).map((x) => x.trim());
   check('the switcher offers the seven recommended views, then Cards, which fits but was not recommended', tabs.join(',') === 'Board,Calendar,Timeline,Table,Chart,Pivot,Tree,Cards', tabs);
-  for (const w of [1920, 1440, 1100]) { // wide to normal: one tidy row; More views only while some tabs do not fit, holding just those
+  for (const w of [1920, 1440, 1100, 820]) { // wide to narrow: one tidy row and no overflow menu; a narrow row scrolls its tabs sideways
     await page.setViewportSize({ width: w, height: 900 }); await sleep(250);
     const b = await vxBarLook(page); await shot(page, '72-tabs-' + w);
-    check('view tabs bar at ' + w + ' px: tabs, Filter and Copy CSV on one row at one height, More views only when tabs do not fit (' + b.shown + ' of ' + b.all + ' fit)', b.ok, b);
-    if (b.shown < b.all) {
-      await page.locator('.vswitch .vs-more').click(); await sleep(150);
-      const items = (await page.locator('.menu .mi').allInnerTexts()).map((x) => x.trim());
-      check('More views holds just the tabs that did not fit', items.join() === b.hidden.join(), { items, hidden: b.hidden });
-      await page.keyboard.press('Escape'); await sleep(100);
-    }
+    check('view tabs bar at ' + w + ' px: every view that fits is a tab, with Filter and Copy CSV on one row and no "..." menu' + (b.scrolls ? ' (tabs scroll sideways)' : ''), b.ok, b);
   }
   {
     await page.setViewportSize({ width: 1440, height: 900 }); await sleep(200);
