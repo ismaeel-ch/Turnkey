@@ -2180,15 +2180,22 @@ const fitNow = (page) => st(page, () => {
   }
   return { scroll: document.documentElement.scrollWidth - W, out: out.slice(0, 6), small: small.slice(0, 6) };
 });
-/** How each card under Your apps is laid out: the logo and name start at the card's left edge, the share, duplicate and
- *  delete buttons sit side by side on one line, the long description is cut short instead of running past the card,
- *  and a card is no taller than two lines (one on a wide screen). */
+/** How each card under Your apps is laid out: a Fluent card with its logo, name and description in a header at the top
+ *  left, the description cut to two lines and kept inside the card, the badges under the header, and Share, Duplicate
+ *  and Delete side by side in the footer, inside the card on its right. Checked in the theme the page is in. */
 const appRowsLook = (page) => page.evaluate(() => [...document.querySelectorAll('.app-row')].map((r) => {
-  const c = r.getBoundingClientRect(), o = r.querySelector('.app-open').getBoundingClientRect(), d = r.querySelector('.app-open .t-cap');
-  const b = [...r.querySelectorAll('.btn.icon')].map((x) => x.getBoundingClientRect());
-  return { h: Math.round(c.height), left: Math.round(o.left - c.left), btnsInRow: b.length === 3 && b.every((x) => Math.abs(x.top - b[0].top) < 2) && b[0].right <= b[1].left && b[1].right <= b[2].left, inside: r.scrollWidth <= r.clientWidth + 1 && Math.round(o.right) <= Math.round(c.right) && (!d || d.getBoundingClientRect().right <= c.right + 1), wide: c.width >= 700 };
+  const box = (e) => e.getBoundingClientRect(), c = box(r), o = box(r.querySelector('.app-open')), logo = box(r.querySelector('.app-open > :first-child'));
+  const name = box(r.querySelector('.ac-name')), dEl = r.querySelector('.ac-desc'), d = box(dEl), facts = box(r.querySelector('.ac-facts'));
+  const lh = parseFloat(getComputedStyle(dEl).lineHeight) || 16, b = [...r.querySelectorAll('.ac-actions .btn.icon')].map(box);
+  const within = (x) => x.left >= c.left - 1 && x.right <= c.right + 1 && x.top >= c.top - 1 && x.bottom <= c.bottom + 1;
+  return {
+    h: Math.round(c.height), left: Math.round(o.left - c.left), lines: Math.round(d.height / lh),
+    header: Math.abs(logo.top - name.top) < 12 && logo.right <= name.left && name.left === d.left && d.top >= name.bottom - 1,
+    factsBelow: facts.top >= d.bottom - 1, btnsInRow: b.length === 3 && b.every((x) => Math.abs(x.top - b[0].top) < 2) && b[0].right <= b[1].left && b[1].right <= b[2].left && b[0].top >= d.bottom - 1 && b[2].right > c.left + c.width / 2,
+    inside: r.scrollWidth <= r.clientWidth + 1 && [o, d, facts, ...b].every(within), cardGrid: getComputedStyle(r).display === 'grid',
+  };
 }));
-const appRowsOk = (rows) => rows.length > 0 && rows.every((x) => x.left <= 12 && x.btnsInRow && x.inside && x.h <= (x.wide ? 72 : 120));
+const appRowsOk = (rows) => rows.length > 0 && rows.every((x) => x.left <= 16 && x.lines <= 2 && x.header && x.factsBelow && x.btnsInRow && x.inside && x.cardGrid && x.h <= 200);
 const fitsOk = (f) => f.scroll <= 0 && !f.out.length && !f.small.length;
 /** Checks one screen in the light theme, then again in the dark one. */
 async function fitBoth(page, label) {
@@ -2254,8 +2261,12 @@ async function flowSizes(browser, url) {
     await shot(page, 'sz-' + w + '-share');
     await page.locator('.dialog.share').getByRole('button', { name: 'Close' }).first().click(); await page.waitForSelector('.fui-DialogSurface__backdrop', { state: 'detached', timeout: 5000 }).catch(() => {});
     await page.locator('.brand').first().click(); await page.waitForSelector('.home .app-row'); await sleep(200);
-    const rows = await appRowsLook(page);
-    check(at + 'Your apps: the card keeps its logo and name on the left, its three buttons side by side and its description inside', appRowsOk(rows), rows);
+    for (const scheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: scheme }); await sleep(150);
+      const rows = await appRowsLook(page);
+      check(at + 'Your apps (' + scheme + '): a card with logo, name and a two-line description at the top, badges under them and its three buttons side by side in the footer, all inside', appRowsOk(rows), rows);
+    }
+    await page.emulateMedia({ colorScheme: 'light' });
     await fitBoth(page, at + 'Home with a saved app'); await ctx.close();
 
     // the app on its own: from a link, installed, and from a short link
@@ -2277,7 +2288,24 @@ async function flowSizes(browser, url) {
     }
   }
   check('the share dialog gave a short link to try', !!short, short);
+  await sizesAppCards(browser, url);
   await sizesFeatures(browser, url);
+}
+/** Your apps with the sales bidding desk: an agent team badge and a long description. On a wide screen (and one as wide
+ *  as a laptop zoomed out to 80%) and on a phone, light and dark, the card keeps its shape and nothing runs outside it. */
+async function sizesAppCards(browser, url) {
+  for (const { w, h } of [{ w: 1680, h: 900 }, { w: 2100, h: 1125 }, { w: 390, h: 844 }]) {
+    const at = w + 'px: ', { ctx, page } = await newPage(browser, { viewport: { width: w, height: h } });
+    await enter(page, url); await buildTpl(page, 'biddesk'); await sleep(300);
+    await page.locator('.brand').first().click(); await page.waitForSelector('.home .app-row'); await sleep(200);
+    for (const scheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: scheme }); await sleep(150);
+      const rows = await appRowsLook(page);
+      check(at + 'Your apps with an agent team and a long description (' + scheme + '): the card keeps its header, badges and buttons inside', appRowsOk(rows) && rows[0].lines === 2, rows);
+    }
+    await page.locator('.app-row').first().scrollIntoViewIfNeeded(); await shot(page, 'sz-' + w + '-your-apps');
+    await page.emulateMedia({ colorScheme: 'light' }); await fitBoth(page, at + 'Home with the sales bidding desk'); await ctx.close();
+  }
 }
 /** The features added after the first phone pass, at each size: the command palette and shortcuts, version history,
  *  the spend panel, the deliverable export, the offline state and an area that failed to draw. */
