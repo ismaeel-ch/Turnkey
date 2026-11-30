@@ -5,6 +5,32 @@ versions are semantic versions. Each release lists the pull requests merged into
 
 ## [Unreleased]
 
+## [0.5.18] - 2026-11-30
+
+The submission release: a cleaner tour and checklist, proper app cards, no three-dot menus, and every judge material in
+one place.
+
+### Added
+
+- `docs/FEATURES.md`: every feature in 13 sections with screenshots from the app, linked from the README. ([#318](https://github.com/ismaeel-ch/Turnkey/pull/318))
+  ([#323](https://github.com/ismaeel-ch/Turnkey/pull/323))
+- `judges/`: the demo, why Turnkey, features tour and platform vision videos, the platform vision slides and research
+  brief, and a 10-minute review path, linked near the top of the README. ([#319](https://github.com/ismaeel-ch/Turnkey/pull/319))
+- `judges/github-practice.md` and a README section on how every change went through an issue, a pull request,
+  CI checks, a squash merge and a release. ([#322](https://github.com/ismaeel-ch/Turnkey/pull/322))
+  ([#324](https://github.com/ismaeel-ch/Turnkey/pull/324))
+
+### Changed
+
+- No more three-dot menus. View tabs show every view that fits the table and scroll sideways when the row is narrow;
+  the app header has a labelled "More" button. ([#314](https://github.com/ismaeel-ch/Turnkey/pull/314))
+- Your apps is a grid of Fluent cards again: name and a two-line description, badges under them, Share, Duplicate and
+  Delete in the footer, on wide screens and phones. ([#321](https://github.com/ismaeel-ch/Turnkey/pull/321))
+- Guided tour: steps whose part is not on the page are skipped. Getting started: "Do it" opens a record the person
+  can see, at a stage where the action applies. The App toolbar pill says "Demo data" and shows only while demo data
+  is there. ([#316](https://github.com/ismaeel-ch/Turnkey/pull/316))
+- Docs describe Turnkey generically, for a software house. ([#322](https://github.com/ismaeel-ch/Turnkey/pull/322))
+
 ## [0.5.17] - 2026-11-28
 
 The first-run picker leads with the software house apps too.
