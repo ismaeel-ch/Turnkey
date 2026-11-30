@@ -1467,9 +1467,10 @@ async function firstUse(browser, url) {
 
   // the checklist comes with the main button and ticks itself
   await page.locator('.fr-welcome .btn.primary').click(); await page.waitForSelector('.fr-list');
-  const list = () => st(page, () => ({ on: (document.querySelector('.app-nav .nav-i.on') || {}).innerText, count: (document.querySelector('.fr-list .badge') || {}).innerText, items: [...document.querySelectorAll('.fr-items li')].map((x) => (x.classList.contains('ok') ? '✓ ' : '○ ') + x.querySelector('.col > span').innerText.replace(/^(Done|To do):\s*/, '').trim()), doIt: document.querySelectorAll('.fr-items .btn').length }));
+  const list = () => st(page, () => ({ on: (document.querySelector('.app-nav .nav-i.on') || {}).innerText, count: (document.querySelector('.fr-list .badge') || {}).innerText, items: [...document.querySelectorAll('.fr-items li')].map((x) => (x.classList.contains('ok') ? '✓ ' : '○ ') + x.querySelector('.col > span').innerText.replace(/^(Done|To do):\s*/, '').trim()), doIt: [...document.querySelectorAll('.fr-items .btn')].filter((b) => b.innerText.trim() === 'Do it').length, remove: [...document.querySelectorAll('.fr-items li')].some((li) => /Remove the demo data/.test(li.innerText) && [...li.querySelectorAll('.btn')].some((b) => b.innerText.trim() === 'Remove')) }));
   let l = await list();
   check('the welcome\'s main button opens the right screen and brings the Getting started checklist', l.on.trim() === 'My day' && await page.locator('.fr-welcome').count() === 0 && l.items.length >= 3 && l.items.length <= 5 && l.items[0] === '○ Open an appointment and look around' && l.doIt === 1, l);
+  check('the owner\'s demo data item has its own Remove button', l.remove, l);
   const before = l.count;
   await page.locator('.app-nav .nav-i', { hasText: 'My schedule' }).click(); await page.waitForSelector('.cal-grid'); await page.locator('.cal-chip').first().click(); await page.waitForSelector('.drawer');
   await page.waitForFunction(() => { const li = document.querySelector('.fr-items li'); return li && li.classList.contains('ok'); });

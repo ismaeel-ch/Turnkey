@@ -13,6 +13,8 @@ export interface FirstAction {
   screen: string | null;
   /** the table to start a new record of, in the form that opens over the page */
   create: string | null;
+  /** a record to open over the page: the first one this person may see in this table, in one of these stages if any */
+  open?: { table: string; states: string[] } | null;
 }
 /** What makes a checklist item tick itself. */
 export type Done =
@@ -202,7 +204,13 @@ export function checklist(def: AppDef, role: string, o: { owner?: boolean; demo?
     ht = home ? tbl(def, home.table) : null,
     first = firstAction(def, role);
   if (home && ht)
-    add({ id: 'open', text: 'Open ' + aAn(low(ht.one)) + ' and look around', note: '', done: { by: 'opened' }, go: openScreen(home) });
+    add({
+      id: 'open',
+      text: 'Open ' + aAn(low(ht.one)) + ' and look around',
+      note: '',
+      done: { by: 'opened' },
+      go: { ...openScreen(home), open: { table: ht.name, states: [] } },
+    });
   // adding a record: the welcome's own first step when it is one, otherwise the main record this person may add
   const form = first && !first.create && first.screen ? screens.find((s) => s.id === first.screen && s.type === 'form') : null,
     madeName = first && first.create ? first.create : form ? form.table : null,
@@ -226,7 +234,8 @@ export function checklist(def: AppDef, role: string, o: { owner?: boolean; demo?
         note: '',
         // the activity log writes a status step under its label, in lower case
         done: { by: 'did', table: P.table, action: low(step.label) },
-        go: list ? openScreen(list) : null,
+        // "Do it" opens a record that is at a stage where this person may press the button
+        go: list ? { ...openScreen(list), open: { table: P.table, states: step.from } } : null,
       });
   }
   const dash = screens.find((s) => s.type === 'dashboard');

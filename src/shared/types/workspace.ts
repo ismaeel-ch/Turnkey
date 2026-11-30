@@ -499,6 +499,8 @@ export interface ProductTour {
   id: string;
   i: number;
   steps: ProductTourStep[];
+  /** the way the person last moved: a step whose part is not on the page is passed over in this direction */
+  dir?: 1 | -1;
 }
 
 export interface ViewState {

@@ -8,6 +8,7 @@ import { ACCENTS, accOf, apiCall, appUsers, colOf, roleName, tableOf, tourExec, 
 import { editBlocked, editFromCanvas } from './changes';
 import { allConnectors, callConnector, connOn } from './connections';
 import { REC } from './registry';
+import { hasDemoData } from './demo-data';
 import { DemoActions, DemoBar, DemoNote } from './demo-data-ui';
 import { setDemoMark } from './demo-data';
 import { DrawerBody, DrawerHeader, InlineDrawer } from '@fluentui/react-components';
@@ -1218,9 +1219,9 @@ export function StageView({ app }: { app: AppRecord }) {
           <span className="hide-sm">Report a problem</span>
         </Btn>
         <span className="grow" />
-        {saved && (
+        {saved && hasDemoData(app) && (
           <span className="hide-sm">
-            <Proto>{'Made-up data' + (saved.sampleNote ? '. ' + saved.sampleNote : '')}</Proto>
+            <Proto>{'Demo data' + (saved.sampleNote ? '. ' + saved.sampleNote : '')}</Proto>
           </span>
         )}
         <Btn className="btn sm" data-tour="walk" disabled={!def.tour.length} onClick={() => startWalk(app)}>
