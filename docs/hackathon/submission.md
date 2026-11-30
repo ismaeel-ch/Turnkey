@@ -6,7 +6,7 @@ the final release.
 
 ## On the portal, step by step
 
-1. Open https://ssi-ai-hackathon.vercel.app/ and go to **Submit**. Sign in with the SSI email you registered with.
+1. Open the Agent-A-Thon portal and go to **Submit**. Sign in with the email you registered with.
 2. Paste the three fields below. Paste the summary from the box, not from a rendered page, so nothing is reformatted.
 3. Submit. The portal takes resubmissions until the deadline and judges the latest one, so submit once now and again
    after the last release.

@@ -6,7 +6,7 @@
  *                      LITELLM_* set), openai, then
  *                      in development only: claude-code (when the `claude` command is installed), then mock.
  *                      In production with nothing configured there is no provider and the app says so.
- *   LITELLM_BASE_URL   the SSI gateway address, including /v1          (hackathon names, used as given)
+ *   LITELLM_BASE_URL   the LiteLLM gateway address, including /v1          (hackathon names, used as given)
  *   LITELLM_API_KEY    the personal key
  *   LITELLM_MODEL      the model for planning and building roles (default claude-sonnet-5-5)
  *   LITELLM_MODEL_FAST the model for fast and validator roles (default claude-haiku)
@@ -47,7 +47,7 @@ export function backendLabel(provider: Pick<Provider, 'id'> | null): string {
     case 'claude-code':
       return 'Claude Code command (local, your Claude login)';
     case 'litellm':
-      return 'SSI LiteLLM gateway';
+      return 'LiteLLM gateway';
     case 'openai':
       return 'OpenAI-compatible API';
     case 'mock':
@@ -112,7 +112,7 @@ function resolveRaw(env: Env): Provider | null {
     return isDevelopment(env) ? claudeCode(claudeOptions(env)) : null;
   }
 
-  // A Claude API key comes first: it is the backend for the deployed site until the SSI gateway is used.
+  // A Claude API key comes first: it is the backend for the deployed site until the LiteLLM gateway is used.
   if ((auto || want === 'anthropic') && has(env.ANTHROPIC_API_KEY)) {
     return anthropic({
       apiKey: env.ANTHROPIC_API_KEY.trim(),
