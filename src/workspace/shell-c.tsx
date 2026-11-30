@@ -1586,9 +1586,12 @@ export function tourSteps() {
 }
 // the short tour after Try a sample: what the agents are doing and where the app is, nothing about settings
 const SHORT_TOUR = ['steps', 'how', 'chat', 'views'];
+// parts of the desktop layout a phone does not have (they live in its More sheet or not at all): left out up front, so
+// the last bubble a phone shows says Done
+const NOT_ON_PHONE = ['inspector', 'share', 'stage', 'vswitch', 'mode', 'net', 'debug'];
 export function startTour(short = false) {
   if (!S.session) return;
-  const all = tourSteps();
+  const all = tourSteps().filter((x) => !PHONE() || !NOT_ON_PHONE.includes(x.target));
   U.tour = {
     id: uid('tour'),
     i: 0,
