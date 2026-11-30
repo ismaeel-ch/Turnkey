@@ -16,12 +16,13 @@ the live app and the documents in this repository. Nothing needs installing and 
 ## Videos
 
 GitHub plays these in the browser: open a file and press play. If a video does not start, use **Download raw file**.
-The demo and platform vision videos have English subtitle files beside them.
+Every video except Why Turnkey has an English subtitle file beside it.
 
 | Video                                         | Length | What it shows                                                                             | Subtitles                                                                                     |
 | --------------------------------------------- | -----: | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | [Product demo](videos/turnkey-demo.mp4)       |   2:28 | Describe, questions, plan, build by the agent team, first use, change and release again   | [turnkey-demo.srt](videos/turnkey-demo.srt)                                                   |
 | [Why Turnkey](videos/why-turnkey.mp4)         |   2:13 | The problem it solves and why the approach can be trusted                                 |                                                                                               |
+| [Features tour](videos/features.mp4)          |   3:20 | Everything around the build: switches, sharing, the phone, everyday tools                 | [features.srt](videos/features.srt), [script](videos/features-script.md)                      |
 | [Platform vision](videos/platform-vision.mp4) |   2:58 | One engine, three uses: faster engineers, industry products, internal teams building apps | [platform-vision.srt](videos/platform-vision.srt), [script](videos/platform-vision-script.md) |
 
 ## Slides
