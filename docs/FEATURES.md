@@ -224,4 +224,4 @@ Contents: [Getting in](#1-getting-in) · [Demo and Live](#2-demo-and-live-and-sw
 
 ---
 
-More: [README](../README.md) · [architecture](architecture/overview.md) · [design decisions](adr/README.md)
+More: [For judges](../judges/README.md) · [README](../README.md) · [architecture](architecture/overview.md) · [design decisions](adr/README.md)
