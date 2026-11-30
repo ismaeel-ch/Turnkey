@@ -1,0 +1,75 @@
+1
+00:00:00,300 --> 00:00:10,500
+Turnkey builds a working business app from one sentence. This video is about everything around the build: the switches, the sharing, the phone, and the tools you use every day.
+
+2
+00:00:11,100 --> 00:00:23,330
+There is no login. You can try a sample, describe your own app, or take a short setup. Home groups the saved apps: apps for a software house, apps that work things out, and apps with their own agent team.
+
+3
+00:00:23,930 --> 00:00:40,420
+The Live switch in the title bar picks how the agents run. Off is Demo: saved builds replay with made up data, with no model calls and no cost. On is Live: your own sentence goes to a real model on the server, and the Planner and the builders work for real.
+
+4
+00:00:41,019 --> 00:00:52,610
+Live follows the internet connection. Press Online to see what happens without it: Live pauses by itself, saved builds keep working, and Live comes back when the connection returns.
+
+5
+00:00:53,209 --> 00:01:03,170
+Tabs work like a browser. Open a new tab, pick a saved app such as timesheets and client billing, and the agent team builds it while the other tabs stay as they were.
+
+6
+00:01:03,769 --> 00:01:15,040
+Show how it was built opens the same run four ways: the workflow canvas, a timeline with one lane per agent, a log of every step, and a meeting view where the agent at work rings.
+
+7
+00:01:15,640 --> 00:01:26,670
+The Agents panel on the left lists every step, tool call and hand off as it happens. The chat on the right holds the agents' cards. Type a change there and you get a plan first.
+
+8
+00:01:27,270 --> 00:01:40,070
+The built app is a real app on its own database. Sign in as different people, and each one sees only what its rules allow. Each list has many views, such as a table, a board, a calendar and charts.
+
+9
+00:01:40,670 --> 00:01:50,480
+Every built app has its own settings page: people, stages, limits, number and date formats, pages, and its data, which you can download or restore.
+
+10
+00:01:51,080 --> 00:01:59,930
+The Look menu changes the app on the canvas: the navigation, the row density and the colour. Only the steps that the change touches run again.
+
+11
+00:02:00,530 --> 00:02:13,820
+On the Release page, release version one point oh. Every test runs first. Later changes go to a draft that only you see, and come out as the next version. The versions list keeps each release with a way to go back.
+
+12
+00:02:14,420 --> 00:02:22,630
+Share by link. A short link opens just this app, with no builder around it. A long link carries the whole app and works without the server.
+
+13
+00:02:23,230 --> 00:02:33,260
+Download what was built: the deliverable as a document, a printable PDF or a web page, the SQLite database itself, or everything in one zip file.
+
+14
+00:02:33,860 --> 00:02:42,480
+Install Turnkey as an app, or install a built app under its own name and icon, on a phone or a computer. Saved builds work offline.
+
+15
+00:02:43,080 --> 00:02:49,739
+On a phone, Turnkey has its own layout, with bottom sheets and a phone chat, and the built app works on the phone too.
+
+16
+00:02:50,340 --> 00:02:58,450
+Press Control K for the command palette, and question mark for keyboard shortcuts. The help menu has a feature guide and a guided tour.
+
+17
+00:02:59,050 --> 00:03:05,320
+Settings switch between light and dark. The whole workspace and every built app follow Fluent two design.
+
+18
+00:03:05,920 --> 00:03:13,540
+Debug mode, the bug icon, shows the AG-UI events, the tool calls, the SQL, and each model call with its cost.
+
+19
+00:03:14,140 --> 00:03:19,650
+Try it yourself at turnkey bay dot vercel dot app. No login, and Demo costs nothing.

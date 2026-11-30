@@ -8,6 +8,9 @@ version.
 
 **Live app:** https://turnkey-bay.vercel.app/ (no login; **Demo** replays saved builds and calls no model)
 
+**For judges:** every video, slide deck and document is in one folder, [judges/](judges/README.md), with a 10-minute
+review path.
+
 ![A clinic sentence is typed on Home, the Planner asks one question, the plan appears, Build it starts seven steps that turn to Done, and the built CareDesk app opens on a welcome for the receptionist](docs/images/demo.gif)
 
 _From one sentence to the running app, played at twice its speed: question, plan, build, first use. In Demo the
