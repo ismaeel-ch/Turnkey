@@ -4,6 +4,8 @@ import type { AppRecord, Dict, Pane } from '@/shared/types/workspace';
 import { S, cx, notify, saveSoon } from './core';
 import { sqlPeek } from './db';
 import { hasDemoData } from './demo-data';
+import { askRemoveDemo } from './demo-data-ui';
+import { apiCall } from './engine';
 import { Btn, Empty, Icon, refocus } from './ui';
 
 /** Where the keyboard goes when a first-use card or the tour closes: the checklist if it is there, else the screen. */
@@ -68,11 +70,28 @@ function noteUse(app: AppRecord, user: AppUser, screen: string | null, opened: b
   }
   if (Object.keys(patch).length) setSeen(app, user, patch);
 }
-/** Opens the screen an action names and, when it adds a record, the form for it. */
-function runAction(pane: Pane, a: FirstAction) {
+/**
+ * The first record of a table this person may see, through the same role-guarded API the screens use, in one of the
+ * given stages when there are any. Null when there is none.
+ */
+function firstRecord(app: AppRecord, user: AppUser, open: { table: string; states: string[] }): number | null {
+  const res = apiCall(app, user, 'GET', '/api/' + open.table, null, 'app');
+  if (res.status !== 200 || !Array.isArray(res.data)) return null;
+  const rows = res.data as Dict<unknown>[],
+    col = app.def.process && app.def.process.table === open.table ? app.def.process.column : null,
+    fit = open.states.length && col ? rows.find((r) => open.states.includes(String(r[col]))) : null,
+    row = fit || rows[0];
+  return row && typeof row.id === 'number' ? row.id : null;
+}
+/**
+ * Opens the screen an action names and, when it adds a record, the form for it. An action about a record opens one,
+ * so "Do it" always does something the person can see, even on the screen they are already on.
+ */
+function runAction(app: AppRecord, user: AppUser, pane: Pane, a: FirstAction) {
+  const id = a.open ? firstRecord(app, user, a.open) : null;
   Object.assign(pane, {
     screen: a.screen || pane.screen,
-    rec: null,
+    rec: a.open && id != null ? { table: a.open.table, id } : null,
     sheet: null,
     form: a.create ? { table: a.create, id: null, vals: {}, errs: {} } : null,
   });
@@ -148,7 +167,7 @@ function Welcome({
     backToScreen(from);
   };
   const act = () => {
-    if (guide.action) runAction(pane, guide.action);
+    if (guide.action) runAction(app, user, pane, guide.action);
     // pressing the main button is a yes to being guided: the checklist comes with it
     setSeen(app, user, { welcome: true, list: seen.list || 'open' });
   };
@@ -262,8 +281,13 @@ function Checklist({ app, user, pane, guide }: { app: AppRecord; user: AppUser; 
                   {it.note && <span className="t-cap muted">{it.note}</span>}
                 </span>
                 {it === next.it && it.go && (
-                  <Btn className="btn sm" onClick={() => it.go && runAction(pane, it.go)}>
+                  <Btn className="btn sm" onClick={() => it.go && runAction(app, user, pane, it.go)}>
                     Do it
+                  </Btn>
+                )}
+                {it.id === 'demo' && !ok && (
+                  <Btn className="btn sm" onClick={() => void askRemoveDemo(app)}>
+                    Remove
                   </Btn>
                 )}
               </li>

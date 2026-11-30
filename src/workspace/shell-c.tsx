@@ -1468,7 +1468,7 @@ export function tourSteps() {
           U.bview[app.id] = 'line';
         },
         title: 'The workflow',
-        body: 'Your request, six agents, a gate after each one, and the finished app, drawn as a workflow you can pan, zoom and rearrange. Workflow, Timeline, Log and Meeting show the same run four ways.',
+        body: 'Your request, the agents your plan needs, a gate after each one, and the finished app, drawn as a workflow you can pan, zoom and rearrange. Workflow, Timeline, Log and Meeting show the same run four ways.',
       },
       {
         target: 'station',
@@ -1517,7 +1517,9 @@ export function tourSteps() {
         target: 'stage',
         prep: view('app'),
         title: 'The working app',
-        body: 'Sign in as any seeded user. Two users opens it side by side as different roles. Play walkthrough replays the acceptance test one step at a time.',
+        body:
+          (app.status === 'ready' ? '' : 'When the build is done, the working app opens here. ') +
+          'Choose a person under Preview as to use it as them. Two users opens it twice, side by side, as two kinds of people. Play walkthrough replays its acceptance test one step at a time.',
       },
       {
         target: 'vswitch',
@@ -1541,6 +1543,11 @@ export function tourSteps() {
     );
   else
     s.push(
+      {
+        target: 'prompt',
+        title: 'Start with one sentence',
+        body: 'Say what the app is for. Turnkey asks up to five short questions, shows you a plan in plain words, and builds only after you say yes. Or pick a sample below to see one built.',
+      },
       {
         target: 'quests',
         title: 'Three quests, three apps',
@@ -1590,15 +1597,36 @@ export function startTour(short = false) {
   notify();
 }
 /** Move the running tour to step i. */
-function setTourStep(i: number) {
-  if (U.tour) U.tour = { ...U.tour, i };
+function setTourStep(i: number, dir: 1 | -1 = 1) {
+  if (U.tour) U.tour = { ...U.tour, i, dir };
   notify();
+}
+/** Ends the tour, and does not offer it again by itself. */
+function endTour() {
+  U.tour = null;
+  S.settings.tourDone = true;
+  commit();
+}
+/**
+ * Passes over a step whose part is not on the page (on a phone, or before the app is built), in the direction the
+ * person was going. Going back from the first steps turns round, and going past the last step ends the tour.
+ */
+function skipTourStep() {
+  const T = U.tour;
+  if (!T) return;
+  const d = T.dir || 1,
+    i = T.i + d;
+  if (i >= T.steps.length) return endTour();
+  if (i < 0) return setTourStep(T.i + 1, 1);
+  setTourStep(i, d);
 }
 export function TourLayer() {
   const T = U.tour,
     st = useState<{ x: number; y: number; w: number; h: number } | null>(null),
     rect = st[0],
     setRect = st[1],
+    // the step whose part has been found: the bubble shows once the part it explains is known to be on the page
+    [shown, setShown] = useState(''),
     step = T ? T.steps[T.i] : null,
     tourId = T && T.id,
     tourStep = T && T.i;
@@ -1608,10 +1636,21 @@ export function TourLayer() {
     if (NARROW() && step.target !== 'chat' && U.peek) U.peek = false;
     if (step.prep) step.prep();
     notify();
-    let moved = false;
+    let moved = false,
+      misses = 0;
     const measure = () => {
       if (!alive) return;
       const el = step.target ? document.querySelector('[data-tour="' + step.target + '"]') : null;
+      // a step about something that is not on this page is passed over after about a second, rather than pointing at
+      // nothing (the wait lets a view that loads late, like the workflow canvas, appear first)
+      if (step.target && !el) {
+        if (++misses >= 4) {
+          alive = false;
+          skipTourStep();
+        }
+        return;
+      }
+      setShown(tourId + ':' + tourStep);
       let r = el ? el.getBoundingClientRect() : null;
       if (el && r && !moved && (r.top < 0 || r.bottom > window.innerHeight) && el.scrollIntoView && !el.closest('.react-flow')) {
         moved = true;
@@ -1645,17 +1684,14 @@ export function TourLayer() {
   const W = window.innerWidth,
     H = window.innerHeight,
     pw = Math.min(340, W - 24),
-    end = () => {
-      U.tour = null;
-      S.settings.tourDone = true;
-      commit();
-    },
-    go = (d: number) => {
+    end = endTour,
+    go = (d: 1 | -1) => {
       const i = T.i + d;
       if (i < 0) return;
       if (i >= T.steps.length) return end();
-      setTourStep(i);
-    };
+      setTourStep(i, d);
+    },
+    hidden = !!step.target && shown !== T.id + ':' + T.i;
   let style: { left: string; top?: string; bottom?: string; width: string } = {
     left: (W - pw) / 2 + 'px',
     top: Math.max(40, H / 2 - 110) + 'px',
@@ -1700,7 +1736,17 @@ export function TourLayer() {
     <div
       className="tour"
       onKeyDown={(e) => {
-        if (e.key === 'Escape') end();
+        if (e.key === 'Tab') {
+          // the page under the tour is dimmed and cannot be used, so Tab goes round the bubble's own buttons
+          const pop = (e.currentTarget as HTMLElement).querySelector('.tour-pop'),
+            all = pop ? [...pop.querySelectorAll<HTMLElement>('button:not([disabled])')] : [];
+          if (all.length) {
+            const at = all.indexOf(document.activeElement as HTMLElement),
+              to = e.shiftKey ? (at <= 0 ? all.length - 1 : at - 1) : at < 0 || at === all.length - 1 ? 0 : at + 1;
+            all[to].focus();
+          }
+          e.preventDefault();
+        } else if (e.key === 'Escape') end();
         else if (e.key === 'ArrowRight') go(1);
         else if (e.key === 'ArrowLeft') go(-1);
       }}
@@ -1722,11 +1768,13 @@ export function TourLayer() {
       <div
         className="tour-pop"
         role="dialog"
+        aria-modal="true"
         aria-label={step.title}
-        style={toStyle(style)}
+        aria-describedby="tour-pop-text"
+        style={toStyle(hidden ? { ...style, visibility: 'hidden' } : style)}
         tabIndex={-1}
         ref={(el) => {
-          if (el && el.dataset.i !== String(T.i)) {
+          if (el && !hidden && el.dataset.i !== String(T.i)) {
             el.dataset.i = String(T.i);
             try {
               el.focus();
@@ -1741,7 +1789,7 @@ export function TourLayer() {
           {T.steps.length}
         </div>
         <h3 className="t-sub2">{step.title}</h3>
-        <p>{step.body}</p>
+        <p id="tour-pop-text">{step.body}</p>
         <div className="row between">
           <Btn className="btn subtle sm" onClick={end}>
             Skip tour

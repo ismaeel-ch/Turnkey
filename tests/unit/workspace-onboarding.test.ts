@@ -155,6 +155,11 @@ describe('the checklist', () => {
       'Look at Overview',
     ]);
   });
+  it('gives "Do it" a record to open, at a stage where the person may press the button', () => {
+    const items = checklist(def, 'manager');
+    expect(items[0].go && items[0].go.open).toEqual({ table: 'claims', states: [] });
+    expect(items[1].go && items[1].go.open).toEqual({ table: 'claims', states: ['submitted'] });
+  });
   it('adds the owner’s item only for the owner, and only while demo data is there', () => {
     expect(ids('manager', { owner: true, demo: true })).toContain('demo');
     expect(ids('manager', { owner: false, demo: true })).not.toContain('demo');
