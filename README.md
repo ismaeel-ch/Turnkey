@@ -321,7 +321,7 @@ the cheaper model tier. `/api/health` shows the calls and the spend so far.
 ## How it was built
 
 Every change went through ordinary GitHub practice: an issue, a branch, a pull request with CI checks, a squash merge,
-and a release that deploys. By submission that was 110 issues, 199 merged pull requests and 31 tagged releases, each
+and a release that deploys. By submission that was 110 issues, over 200 merged pull requests and 32 tagged releases, each
 described in [`CHANGELOG.md`](CHANGELOG.md).
 
 - **CI:** [`ci.yml`](.github/workflows/ci.yml) runs the secrets scan, lint, strict type check, unit tests, build and 15
@@ -331,7 +331,7 @@ described in [`CHANGELOG.md`](CHANGELOG.md).
 - **Live checks:** [`live-check.yml`](.github/workflows/live-check.yml) and [`judge-walk.yml`](.github/workflows/judge-walk.yml)
   test the public site after each deploy.
 
-The full flow, with links and counts: [`docs/hackathon/github-practice.md`](docs/hackathon/github-practice.md).
+The full flow, with links and counts: [`judges/github-practice.md`](judges/github-practice.md).
 
 ## More documents
 
@@ -339,7 +339,7 @@ The full flow, with links and counts: [`docs/hackathon/github-practice.md`](docs
 - [`docs/architecture/overview.md`](docs/architecture/overview.md): diagrams of how it is built
 - [`docs/adr/`](docs/adr/README.md): the ten design decisions and why
 - [`docs/architecture/ag-ui.md`](docs/architecture/ag-ui.md): how agents stream their steps over AG-UI
-- [`docs/hackathon/github-practice.md`](docs/hackathon/github-practice.md): how every change went through issues, pull requests, CI and releases
+- [`judges/github-practice.md`](judges/github-practice.md): how every change went through issues, pull requests, CI and releases
 - [`docs/hackathon/submission.md`](docs/hackathon/submission.md): what goes into the submission form
 - [`docs/hackathon/demo-video.md`](docs/hackathon/demo-video.md): the demo video script and shot list
 - [`docs/hackathon/criteria.md`](docs/hackathon/criteria.md) and [`use-cases.md`](docs/hackathon/use-cases.md)
