@@ -1009,11 +1009,16 @@ export function Workspace({ app }: { app: AppRecord }) {
             </Btn>
           )}
           <Menu
-            title="More"
+            title="More actions"
             btn={{
-              cls: 'btn subtle icon',
+              cls: 'btn subtle sm',
               label: 'More actions',
-              body: <Icon n="more" />,
+              body: (
+                <>
+                  More
+                  <Icon n="chevDown" s="16" />
+                </>
+              ),
             }}
             items={more}
           />

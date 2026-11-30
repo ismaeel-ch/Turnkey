@@ -279,10 +279,11 @@ button.card:hover{box-shadow:var(--shadow8);border-color:var(--colorNeutralStrok
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
 
 /* ---------- data explorer: one table, many views ---------- */
-/* The view tabs and the list's actions share one row: the tabs scroll sideways when they do not fit, so More views,
-   Filter and Copy CSV always stay in sight and the row never wraps. */
+/* The view tabs and the list's actions share one row: the tabs scroll sideways when they do not fit (no overflow menu),
+   so Filter and Copy CSV always stay in sight and the row never wraps. A soft fade marks the side with more tabs. */
 .vx-bar{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:0 8px;background:var(--colorNeutralBackground1);border-radius:var(--borderRadiusXLarge);box-shadow:var(--shadow2)}
-.vswitch{display:flex;align-items:center;gap:2px;min-width:0;flex:1 1 0;overflow:hidden}.vs-i{display:inline-flex;flex:none}.vs-over{display:inline-flex;flex:none}
+.vswitch{display:flex;align-items:center;gap:2px;min-width:0;flex:1 1 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}.vswitch::-webkit-scrollbar{display:none}
+.vswitch.fade-e{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent)}.vswitch.fade-s{-webkit-mask-image:linear-gradient(to right,transparent,#000 32px);mask-image:linear-gradient(to right,transparent,#000 32px)}.vswitch.fade-s.fade-e{-webkit-mask-image:linear-gradient(to right,transparent,#000 32px,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,transparent,#000 32px,#000 calc(100% - 32px),transparent)}
 .vs-tabs{display:flex;gap:2px;min-width:0;flex:none}
 
 
@@ -291,8 +292,6 @@ button.card:hover{box-shadow:var(--shadow8);border-color:var(--colorNeutralStrok
 .vs-b::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:var(--borderRadiusMedium) var(--borderRadiusMedium) 0 0;background:transparent}.vs-b:hover{color:var(--colorNeutralForeground1)}.vs-b:hover::after{background:var(--colorNeutralStroke1)}
 .vs-b:focus-visible{outline:2px solid var(--colorStrokeFocus2);outline-offset:-2px}
 .vs-b.on{color:var(--colorNeutralForeground1);font-weight:var(--fontWeightSemibold)}.vs-b.on .ic{color:var(--acc-mark)}.vs-b.on::after{background:var(--acc-mark)}
-.vswitch .menu-wrap{flex:none}
-.vswitch .vs-more.fui-Button{min-width:32px;width:32px;height:32px;padding:0;border:0;border-radius:var(--borderRadiusMedium);color:var(--colorNeutralForeground2)}.vswitch .vs-more.fui-Button::after{content:none}.vswitch .vs-more.fui-Button:hover{background:var(--colorSubtleBackgroundHover)}
 .vx-acts{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto;padding-left:8px;border-left:1px solid var(--colorNeutralStroke2)}
 .vx-acts .btn.fui-Button{height:32px;min-width:0}
 .vx-count{margin-left:2px}
@@ -467,7 +466,7 @@ button.card:hover{box-shadow:var(--shadow8);border-color:var(--colorNeutralStrok
   .app-head{min-height:52px;padding:env(safe-area-inset-top) 8px 0 12px}.app-name{font-size:var(--fontSizeBase400);line-height:var(--lineHeightBase400)}.persona{padding:4px;border-radius:var(--borderRadiusCircular)}
   .app-main{overscroll-behavior:contain}.scr{padding:12px 12px 92px;gap:10px}.scr-head{flex-wrap:wrap;gap:8px}.scr-head h2{display:none}.scr-head .search{flex:1 1 100%;order:3}.scr-head .search .input{width:100%}
   .fab{position:absolute;right:16px;bottom:16px;z-index:4;height:56px;min-width:56px;border-radius:var(--borderRadiusCircular);padding:0 20px;box-shadow:var(--shadow16);background:var(--acc);border-color:transparent;color:var(--acc-on);font-size:var(--fontSizeBase300)}.fab .ic{width:24px;height:24px}
-  .vx-bar{gap:6px;padding:0 4px}.vs-b{height:44px;padding:0 12px}.vswitch .vs-more.fui-Button{width:36px;min-width:36px;height:36px}.vx-acts .btn.fui-Button{height:36px;min-width:36px;padding:0 8px}
+  .vx-bar{gap:6px;padding:0 4px}.vs-b{height:44px;padding:0 12px}.vx-acts .btn.fui-Button{height:36px;min-width:36px;padding:0 8px}
   .vopts{gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}.vopts::-webkit-scrollbar{display:none}.vopts>*{flex:none}.only-c{display:inline-flex}
   .btn{height:40px;padding:0 12px}.btn.sm{height:36px;padding:0 12px;font-size:var(--fontSizeBase300)}.btn.icon{width:40px}.btn.icon.sm{width:36px}.input,.select,.textarea{min-height:44px;font-size:var(--fontSizeBase400)}.input.sm,.select.sm{min-height:36px;font-size:var(--fontSizeBase300)}
   .tbl-wrap{overflow:visible}.tbl,.tbl tbody,.tbl tfoot{display:block}.tbl thead{display:none}

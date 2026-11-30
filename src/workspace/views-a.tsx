@@ -1,24 +1,15 @@
-import { useState, type DragEvent, type FormEvent, type FunctionComponent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type DragEvent, type FormEvent, type FunctionComponent, type ReactNode } from 'react';
 import type { AppDef, AppTable, AppUser, ColumnDef, Screen, StoredRow, ViewSpec } from '@/shared/types/app';
 import type { AppRecord, Dict, ExplorerState, Pane, ViewFilter, ViewOptions } from '@/shared/types/workspace';
 import { MON, MONTH, S, clone, copyText, cx, dayDiff, isoDate, label, notify, parseISO, saveSoon, str, toast, today } from './core';
 import { colFmt, defaultView, fmtOf } from './app-settings';
 import { VIEW_ICON, VIEW_LABEL, accOf, apiCall, appUsers, colOf, roleName, tableOf } from './engine';
 import { DATA_VIEWS, isCat, isDate, isMeasure, isNum, isRate, viewCfg, viewFit, viewsOf } from './viewspec';
-import { Btn, Empty, FilterChip, Icon, Input, LinkBtn, MBar, Menu, Seg, Select, type MenuEntry, Tip } from './ui';
+import { Btn, Empty, FilterChip, Icon, Input, LinkBtn, MBar, Menu, Seg, Select, Tip } from './ui';
 import { EmptyList } from './firstrun';
 import { Cell, cellText, fetchApi, isStatusCol, optLabel, patchPane, rowTitle, stateLabel, stateTone } from './runtime';
 import { DEMO_COL } from './db';
-import {
-  CounterBadge,
-  Overflow,
-  Popover,
-  PopoverSurface,
-  PopoverTrigger,
-  OverflowItem,
-  useOverflowMenu,
-  useOverflowVisibility,
-} from '@fluentui/react-components';
+import { CounterBadge, Popover, PopoverSurface, PopoverTrigger } from '@fluentui/react-components';
 import { addDemoData, canAddDemoData } from './demo-data';
 import { DemoTag } from './demo-data-ui';
 import { VChart, VPivot, VTimeline } from './views-b';
@@ -384,54 +375,55 @@ export interface ViewProps {
   drill: (pairs: (DrillPair | null | undefined)[]) => void;
   canCreate: boolean;
 }
-/** One view tab. It leaves the row for the More views menu when the row is too narrow; the chosen one leaves last. */
-function ViewTab({ v, on, pick }: { v: ViewSpec; on: boolean; pick: (v: string) => void }) {
-  return (
-    <OverflowItem id={v.type} priority={on ? 2 : 1}>
-      <span className="vs-i">
-        <Tip text={v.why}>
-          <button role="tab" aria-selected={on} className={cx('vs-b', on && 'on')} onClick={() => pick(v.type)}>
-            <Icon n={VIEW_ICON[v.type]} s="16" />
-            <span>{VIEW_LABEL[v.type]}</span>
-          </button>
-        </Tip>
-      </span>
-    </OverflowItem>
-  );
-}
-/** Fluent's overflow menu for the view tabs: there only while some tabs do not fit, and holding just those. */
-function MoreViews({ tabs, pick }: { tabs: ViewSpec[]; pick: (v: string) => void }) {
-  const { ref, isOverflowing } = useOverflowMenu<HTMLDivElement>(),
-    { itemVisibility } = useOverflowVisibility(),
-    hidden = tabs.filter((v) => itemVisibility[v.type] === false);
-  if (!isOverflowing || !hidden.length) return null;
-  return (
-    <div ref={ref} className="vs-over">
-      <Menu
-        align="left"
-        title="More views"
-        btn={{ cls: 'btn subtle icon vs-b vs-more', label: 'More views', body: <Icon n="more" s="16" /> }}
-        items={hidden.map((v): MenuEntry => ({ label: VIEW_LABEL[v.type], icon: VIEW_ICON[v.type], on: () => pick(v.type) }))}
-      />
-    </div>
-  );
-}
 /**
- * The ways to view a table, as tabs: the advisor's choices first, then the other views that fit. When the row is too
- * narrow the last tabs move into a More views menu (Fluent's overflow pattern); when everything fits there is no menu.
+ * The ways to view a table, as tabs: the advisor's choices first, then the other views that fit. Views that do not fit
+ * are never listed. When the row is too narrow the tabs scroll sideways (a mouse wheel scrolls them too) and the open
+ * tab is kept in sight, so there is no overflow menu.
  */
 function ViewTabs({ tabs, view, pick }: { tabs: ViewSpec[]; view: string; pick: (v: string) => void }) {
+  const ref = useRef<HTMLDivElement>(null),
+    [ends, setEnds] = useState({ start: false, end: false });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const look = () =>
+      setEnds((o) => {
+        const n = { start: el.scrollLeft > 1, end: el.scrollLeft + el.clientWidth < el.scrollWidth - 1 };
+        return o.start === n.start && o.end === n.end ? o : n;
+      });
+    const wheel = (e: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      el.scrollLeft += e.deltaY;
+      e.preventDefault();
+    };
+    look();
+    el.addEventListener('scroll', look, { passive: true });
+    el.addEventListener('wheel', wheel, { passive: false });
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(look) : null;
+    if (ro) ro.observe(el);
+    return () => {
+      el.removeEventListener('scroll', look);
+      el.removeEventListener('wheel', wheel);
+      if (ro) ro.disconnect();
+    };
+  }, []);
+  useEffect(() => {
+    const on = ref.current && ref.current.querySelector<HTMLElement>('.vs-b.on');
+    if (on && typeof on.scrollIntoView === 'function') on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [view, tabs.length]);
   return (
-    <Overflow minimumVisible={1} padding={8}>
-      <div className="vswitch" data-tour="vswitch">
-        <div className="vs-tabs" role="tablist" aria-label="Ways to view this data">
-          {tabs.map((v) => (
-            <ViewTab key={v.type} v={v} on={v.type === view} pick={pick} />
-          ))}
-        </div>
-        <MoreViews tabs={tabs} pick={pick} />
+    <div ref={ref} className={cx('vswitch', ends.start && 'fade-s', ends.end && 'fade-e')} data-tour="vswitch">
+      <div className="vs-tabs" role="tablist" aria-label="Ways to view this data">
+        {tabs.map((v) => (
+          <Tip key={v.type} text={v.why}>
+            <button role="tab" aria-selected={v.type === view} className={cx('vs-b', v.type === view && 'on')} onClick={() => pick(v.type)}>
+              <Icon n={VIEW_ICON[v.type]} s="16" />
+              <span>{VIEW_LABEL[v.type]}</span>
+            </button>
+          </Tip>
+        ))}
       </div>
-    </Overflow>
+    </div>
   );
 }
 export function Explorer({ app, user, pane, scr, test }: { app: AppRecord; user: AppUser; pane: Pane; scr: Screen; test?: boolean }) {
@@ -637,7 +629,7 @@ export function Explorer({ app, user, pane, scr, test }: { app: AppRecord; user:
           tabs={rec.concat(
             DATA_VIEWS.filter((v) => !recT.includes(v) && (v === view || !viewFit(def, t, v))).map((v) => ({
               type: v,
-              why: 'Not recommended by the advisor, but it fits.',
+              why: 'This view also fits this data.',
             })),
           )}
           view={view}

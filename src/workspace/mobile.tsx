@@ -256,7 +256,7 @@ export function AppTabs({
           onClick={() => setPaneSheet(pane, 'more')}
         >
           <span className="tab-ic">
-            <Icon n="more" s="24" />
+            <Icon n="apps" s="24" />
           </span>
           <span className="tab-l">More</span>
         </button>

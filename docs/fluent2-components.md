@@ -99,7 +99,7 @@ Rules that hold for every row, checked in the browser flows:
 | Side navigation, rail         | Nav                                    | Follows | Selected fill, accent bar, pressed fill.                                        |
 | Sign-in people                | Card with a Persona                    | Follows | Avatar is Fluent's.                                                             |
 | "Sign in with a username"     | Accordion header                       | Follows | Subtle hover and pressed; no underline.                                         |
-| View tabs, More views         | TabList with Overflow, Menu            | Fluent  | More views shows only while some tabs do not fit, and holds just those.         |
+| View tabs                     | TabList (scrolls sideways)             | Follows | Only views that fit are tabs. No overflow menu: a narrow row scrolls its tabs.  |
 | Filter, Copy CSV, Columns     | Toolbar buttons, Popover, CounterBadge | Fluent  | The filter form is a Popover under the Filter button; the bar keeps its height. |
 | Search                        | SearchBox                              | Fluent  | Input with a leading icon.                                                      |
 | Table                         | Table                                  | Follows | 44 px rows, 12 px semibold header, sortable header buttons.                     |
