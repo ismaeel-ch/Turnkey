@@ -417,14 +417,18 @@ export const AFTER_BUILD: { sample: (() => void) | null } = { sample: null };
 /**
  * "Use Demo instead", offered when the model cannot be used (no model, allowance used up, busy, out of reach): Demo
  * goes on, and the closest saved build starts its own interview on the Home tab. When none matches the sentence, the
- * sentence goes back into the box with a note, and the saved builds below it are the way on.
+ * saved build for the visitor's team stands in if they came through the start page; otherwise the sentence goes back
+ * into the box with a note, and the saved builds below it are the way on.
  */
 export function switchToDemo(request: string) {
   const iv = interviewNow();
   if (iv) stopCall(iv);
   S.settings.demo = true;
   openTab(null);
-  const tpl = matchTemplate(request);
+  // the start page names a saved build for the visitor's team, for a sentence none of them matches
+  const stand = U.home.fallback && CARDS[U.home.fallback] ? U.home.fallback : null,
+    // one shared word is a weak match ("staff", "team"), so the team's own build wins unless the sentence says more
+    tpl = matchTemplate(request, stand ? 2 : 1) || stand;
   if (tpl) {
     toast('Demo is on, so I am using the closest saved build. Switch Live back on in the title bar later.', 'info', 6500);
     beginInterview(CARDS[tpl].sentence, tpl);

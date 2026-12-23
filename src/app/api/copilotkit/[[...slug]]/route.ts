@@ -1,5 +1,6 @@
 import { CopilotRuntime, createCopilotRuntimeHandler, InMemoryAgentRunner } from '@copilotkit/runtime/v2';
-import { limiter, limitsFrom } from '@/server/guard/limits';
+import { limiter } from '@/server/guard/limits';
+import { limitsFor } from '@/server/guard/pass';
 import { refuse, refuseCrossSite, refuseVerdict, visitorKey } from '@/server/guard/http';
 import { resolveAgents } from '@/server/agui/registry';
 import { withRequestLog } from '@/server/log';
@@ -28,7 +29,7 @@ const guarded = async (request: Request) => {
   if (request.method !== 'POST') return handler(request);
   const foreign = refuseCrossSite(request);
   if (foreign) return foreign;
-  const limits = limitsFrom();
+  const limits = limitsFor(request);
   // A run carries the whole conversation; a very large body is never a real one. The header can be left out (a
   // chunked upload), so the body itself is read with the same limit before the runtime sees it.
   const maxBytes = limits.maxPromptChars * 4;

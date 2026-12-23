@@ -216,10 +216,11 @@ export const CARDS: Dict<SavedCard> = {
 };
 
 export const HOME_TEMPLATES = TEMPLATES.concat(MORE_TEMPLATES, COMPLEX_TEMPLATES, SOFTWARE_NEW);
-export function matchTemplate(text: string) {
+/** The saved build whose key words the sentence uses most, or null. `min` is how many of them it must use to count. */
+export function matchTemplate(text: string, min = 1) {
   const s = ' ' + String(text || '').toLowerCase() + ' ';
   let best = null,
-    score = 0;
+    score = min - 1;
   HOME_TEMPLATES.concat(QUESTS).forEach((id) => {
     const n = CARDS[id].keys.filter((k) => s.indexOf(k) >= 0).length;
     if (n > score) {

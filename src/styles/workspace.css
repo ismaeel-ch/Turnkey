@@ -999,3 +999,15 @@ html.tk-opening .boot-btn{cursor:progress}.boot-wait{align-self:center}
 .drawer.fui-InlineDrawer,.sheet.fui-InlineDrawer{align-items:stretch}
 /* a tip never takes a click meant for what is under it */
 .fui-Tooltip__content{pointer-events:none}
+/* the start page (/start): one column, made for a phone first */
+.start{position:fixed;inset:0;overflow:auto;background:var(--colorNeutralBackground3);z-index:150}
+.start-in{display:flex;flex-direction:column;gap:16px;width:min(600px,100%);margin:0 auto;padding:32px 24px 48px}
+.start-brand{gap:8px}.start .lead{margin:0}.start h1{margin:8px 0 0}
+.start-sec{display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--colorNeutralBackground1);border-radius:var(--borderRadiusXLarge);box-shadow:var(--shadow2)}
+.start-sec h2{gap:8px;margin:0}
+.start-teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.start-team{flex-direction:row;align-items:center;gap:8px;min-height:48px;padding:8px}.start-team strong{min-width:0;overflow-wrap:anywhere}
+.start-ideas{display:flex;flex-direction:column;gap:8px}.start-ideas .chip{min-height:32px;padding:4px 12px;font-size:var(--fontSizeBase300);line-height:var(--lineHeightBase300)}
+.start .textarea{width:100%}
+.start-go.fui-Button{min-height:40px;font-size:var(--fontSizeBase400);gap:8px}.start-note{margin:0}
+@media (max-width:480px){.start-in{padding:20px 16px 40px}.start-teams{grid-template-columns:repeat(2,minmax(0,1fr))}}

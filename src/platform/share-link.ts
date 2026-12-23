@@ -1,6 +1,8 @@
 // Short links for shared apps, browser side: talks to /api/share on this site only (never to a storage service).
 // Every answer is checked before use; a failure is a value, never a throw, so the long link always remains.
 
+import { START_PATH } from '@/shared/start';
+
 export const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/;
 
 export type SaveOutcome =
@@ -67,5 +69,6 @@ export async function loadShortLink(slug: string, fetcher: typeof fetch = fetch)
 /** The short name in an address path such as "/clinic-desk", or null. */
 export function slugFromPath(pathname: string): string | null {
   const m = /^\/([a-z0-9-]{3,40})\/?$/.exec(pathname || '');
-  return m && SLUG_RE.test(m[1]) ? m[1] : null;
+  // the start page has its own address, which is not an app's name
+  return m && SLUG_RE.test(m[1]) && '/' + m[1] !== START_PATH ? m[1] : null;
 }

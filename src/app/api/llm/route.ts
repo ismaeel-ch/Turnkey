@@ -10,7 +10,8 @@
  * open: the browser runs the workflow and asks for one answer at a time.
  */
 import { z } from 'zod';
-import { answerMeter, limiter, limitsFrom } from '@/server/guard/limits';
+import { answerMeter, limiter } from '@/server/guard/limits';
+import { limitsFor } from '@/server/guard/pass';
 import { parseBody, refuse, refuseCrossSite, visitorKey } from '@/server/guard/http';
 import { chargeTo } from '@/server/llm/usage';
 import { checkPrompt } from '@/server/guard/prompt';
@@ -33,7 +34,7 @@ async function post(request: Request) {
   const provider = resolveProvider();
   if (!provider) return refuse(503, 'not_configured', 'No model is configured on this deployment.');
 
-  const limits = limitsFrom();
+  const limits = limitsFor(request);
   if (limits.off) return refuse(503, 'not_configured', 'Live builds are switched off on this deployment. Saved builds still run.');
 
   const parsed = await parseBody(request, Body, limits.maxPromptChars * 4 + 1000);

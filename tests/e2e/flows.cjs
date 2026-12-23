@@ -112,6 +112,29 @@ async function quickStarts(browser, url) { // the two ways in from the first scr
     await shot(page, vp ? '00-phone-sample' : '00-sample');
     await ctx.close();
   }
+  { // the start page: a link handed to a room of people, opened cold on a phone. No model here, so the team's saved build stands in.
+    const { ctx, page } = await newPage(browser, { viewport: { width: 390, height: 844 } });
+    await page.goto(new URL('/start?pass=not-a-real-pass', url).href); await page.waitForSelector('.start #start-go', { timeout: 20000 });
+    await sleep(400);
+    const a = await st(page, () => ({ teams: [...document.querySelectorAll('.start-team')].map((b) => b.innerText.trim()), welcome: !!document.querySelector('.ob-card'), address: location.pathname + location.search, wide: document.documentElement.scrollWidth > window.innerWidth + 1, onboarded: !!window.__formwork.state().onboarded }));
+    check('start page: a first visit sees the teams at once, with no welcome steps, and the pass is taken out of the address', a.teams.join() === 'HR,Finance,Engineering,Sales,Operations,Something else' && !a.welcome && a.address === '/start' && !a.wide && !a.onboarded, a);
+    await shot(page, '00-phone-start');
+    errors.splice(0, errors.length, ...errors.filter((e) => !/status of 403/.test(e))); // the made-up pass was refused, as it should be
+    await page.click('#start-go'); await page.waitForSelector('.start .mbar');
+    check('start page: Build my app with nothing typed asks for a sentence and builds nothing', /one sentence/.test(await page.locator('.start .mbar').innerText()) && await page.locator('.start').count() === 1);
+    await page.click('.start-team[data-team="hr"]');
+    const ideas = await page.locator('.start-ideas .chip').allInnerTexts();
+    await page.locator('.start-ideas .chip').first().click();
+    const idea = await page.inputValue('#start-text');
+    await page.fill('#start-text', 'Keep a record of the training courses our people take');
+    check('start page: picking a team shows its ideas, and an idea fills the box', ideas[0] === 'Leave requests' && ideas.length === 3 && /ask for leave/.test(idea) && await page.locator('.start-team[data-team="hr"]').getAttribute('aria-pressed') === 'true', { ideas, idea });
+    await page.click('#start-go'); await page.waitForSelector('.iv-ask, .iv-act .iv-build', { timeout: 20000 });
+    const b = await st(page, () => { const F = window.__formwork, S = F.state(), iv = F.view().home.interview; return { tpl: iv && iv.tpl, demo: S.settings.demo, onboarded: !!S.onboarded, session: !!S.session, address: location.pathname, start: !!F.view().start, apps: Object.keys(S.apps).length, tour: !!document.querySelector('.tour-pop'), fallback: F.view().home.fallback }; });
+    check('start page: Build my app goes straight to the questions in the demo account; with no model the team’s saved build stands in', b.tpl === 'leave' && b.demo && b.onboarded && b.session && b.address === '/' && !b.start && b.apps === 0 && !b.tour && b.fallback === 'leave', b);
+    await page.goto(new URL('/start', url).href); await page.waitForSelector('.start #start-go', { timeout: 20000 });
+    check('start page: someone who has been here before gets the same page, not the workspace', await page.locator('.start-team').count() === 6 && !(await page.locator('.ob-card, #home-prompt').count()));
+    await ctx.close();
+  }
   const { ctx, page } = await newPage(browser);
   await page.goto(url); await page.waitForSelector('#ob-own', { timeout: 20000 });
   await page.click('#ob-own'); await page.waitForSelector('#home-prompt'); await sleep(500);

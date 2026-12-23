@@ -19,6 +19,7 @@ import {
   fmtMs,
   label,
   me,
+  liveKnown,
   modeNow,
   myApps,
   initials,
@@ -345,29 +346,39 @@ export function Home() {
       h.note = 'Describe the app in one sentence first.';
       return notify();
     }
-    if (demo) {
+    const now = modeNow();
+    if (now.id === 'checking') {
+      // the check for a model is still out: wait for its answer, so the sentence is not given to a saved build by mistake
+      h.note = 'Connecting to the model. One moment.';
+      notify();
+      return void liveKnown().then(() => {
+        if (str(h.text) !== text || interviewNow()) return;
+        h.note = '';
+        // if the check never answered, go on as if there were no model
+        if (U.live === 'unknown') U.live = 'none';
+        go(skip);
+      });
+    }
+    if (!now.live) {
       // no model to call right now: Demo was chosen, the connection is gone, or this copy has no model. A saved build stands in.
       const tpl = matchTemplate(text),
         why: Record<string, string> = {
           demo: 'Demo replays saved builds, and none of them matches that sentence. Pick one below, or switch Live on in the title bar to build from your own words.',
           offline:
             'You are offline, so Live is paused and only saved builds can run. None of them matches that sentence. Pick one below, or try again when you are back online.',
-          checking: 'Still connecting to the model. Try again in a moment, or pick a saved build below.',
           nomodel:
             NO_MODEL +
             ' None of the saved builds matches that sentence, so pick one below. Live calls the model through Turnkey’s own server route once a model key is set there.',
         };
       if (!tpl) {
-        h.note = why[mode.id];
+        h.note = why[now.id];
         return notify();
       }
-      if (mode.id !== 'demo')
+      if (now.id !== 'demo')
         toast(
-          mode.id === 'offline'
+          now.id === 'offline'
             ? 'You are offline, so I am replaying the closest saved build.'
-            : mode.id === 'checking'
-              ? 'Still connecting to the model, so I am replaying the closest saved build.'
-              : NO_MODEL + ' I am replaying the closest saved build.',
+            : NO_MODEL + ' I am replaying the closest saved build.',
           'info',
           6500,
         );
@@ -1053,6 +1064,7 @@ export function BuildView({ app }: { app: AppRecord }) {
     busy = !!RUNS[app.id],
     sel = U.sel[app.id] || 'research';
   const run = app.runs.find((r) => r.id === U.runSel[app.id]) || app.runs[app.runs.length - 1];
+  const ended = !busy && (app.status === 'stopped' || app.status === 'failed');
   const toChat = () => {
     setChat(true);
     setTimeout(() => {
@@ -1063,9 +1075,13 @@ export function BuildView({ app }: { app: AppRecord }) {
   return (
     <div className={cx('build scroll', plain && 'plain')}>
       {plain ? (
-        <Suspense fallback={null}>
-          <StepsView app={app} />
-        </Suspense>
+        <>
+          {/* above the steps, so on a phone the reason and the way on are the first thing seen, not under the list */}
+          {ended && <FailedBar app={app} run={run} plain />}
+          <Suspense fallback={null}>
+            <StepsView app={app} />
+          </Suspense>
+        </>
       ) : (
         <>
           <div className="how-bar">
@@ -1118,7 +1134,7 @@ export function BuildView({ app }: { app: AppRecord }) {
           A change is waiting for your approval because it deletes data.
         </MBar>
       )}
-      {!busy && (app.status === 'stopped' || app.status === 'failed') && <FailedBar app={app} run={run} plain={plain} />}
+      {!plain && ended && <FailedBar app={app} run={run} plain={false} />}
       {plain ? null : mode === 'line' ? (
         <FlowView app={app} sel={sel} />
       ) : mode === 'timeline' ? (
