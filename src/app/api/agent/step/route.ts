@@ -10,7 +10,8 @@
 import { z } from 'zod';
 import { createStepAgent } from '@/server/graph/step';
 import { parseBody, refuse, refuseCrossSite, refuseVerdict, visitorKey } from '@/server/guard/http';
-import { limiter, limitsFrom } from '@/server/guard/limits';
+import { limiter } from '@/server/guard/limits';
+import { limitsFor } from '@/server/guard/pass';
 import { checkPrompt } from '@/server/guard/prompt';
 import { resolveProvider } from '@/server/llm';
 import { parseStepInput } from '@/shared/agent-contract';
@@ -25,7 +26,7 @@ async function post(request: Request) {
   if (foreign) return foreign;
   const provider = resolveProvider();
   if (!provider) return refuse(503, 'not_configured', 'No model is configured on this deployment.');
-  const limits = limitsFrom();
+  const limits = limitsFor(request);
   if (limits.off) return refuse(503, 'not_configured', 'Live builds are switched off on this deployment. Saved builds still run.');
   // The body is read with a size limit first (the prompt limit plus room for the other fields), then checked.
   const body = await parseBody(request, z.unknown(), limits.maxPromptChars * 4 + 1000);

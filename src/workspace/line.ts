@@ -1283,6 +1283,26 @@ export type CallRun = {
   /** why the model could not be used on this run, as a code (see modelOutage); unset while calls go through */
   problem?: string;
 };
+/** How long a call waits before it asks again after the model said it was busy: two more tries, then it gives up. */
+export const BUSY_WAITS = [8000, 20000];
+/**
+ * Runs one model call, and when the answer is "busy" (too many calls this minute, here or at the model service)
+ * waits and asks again, at most twice. Several people building at the same moment is the usual cause, and it passes
+ * within seconds, so the build carries on instead of stopping. Any other failure, or a stop, ends it at once.
+ */
+async function whenBusyWait<T>(r: { stop?: boolean }, call: () => Promise<T>): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await call();
+    } catch (e) {
+      const wait = BUSY_WAITS[i];
+      if ((e as { code?: string } | null)?.code !== 'rate_limited' || wait === undefined || r.stop || !online()) throw e;
+      // sleep in short steps, so Stop is answered at once
+      for (let t = 0; t < wait && !r.stop; t += 250) await new Promise((done) => setTimeout(done, 250));
+      if (r.stop) throw e;
+    }
+  }
+}
 export async function callModel(
   // an app, or the Planner's stand-in for the app that does not exist yet: only the id is read
   app: { id: string },
@@ -1321,24 +1341,28 @@ export async function callModel(
     app: app.id,
   });
   try {
-    res = await LIVE.fn(prompt, {
-      modelTier: tier,
-      cache: false,
-      signal: r.ctrl ? r.ctrl.signal : undefined,
-      onText: (p: { text?: string } | null) => {
-        text = (p && p.text) || text;
-        U.stream[app.id] = text.length;
-        notify();
-      },
-      onStep: (p: Untrusted) => serverStep(run as Run, agent, app, p),
-      onUsage: (call: CallUsage) => {
-        addUsage(used, call);
-        addUsage((run.usage ??= emptyUsage()), call);
-        addUsage(((run.agentUsage ??= {})[agent] ??= emptyUsage()), call);
-        model = call.model;
-        notify();
-      },
-      activity: { app: app.id, agent },
+    res = await whenBusyWait(r, () => {
+      // the model can go away between two tries
+      if (!LIVE.fn) throw fatal(NO_MODEL, 'not_granted');
+      return LIVE.fn(prompt, {
+        modelTier: tier,
+        cache: false,
+        signal: r.ctrl ? r.ctrl.signal : undefined,
+        onText: (p: { text?: string } | null) => {
+          text = (p && p.text) || text;
+          U.stream[app.id] = text.length;
+          notify();
+        },
+        onStep: (p: Untrusted) => serverStep(run as Run, agent, app, p),
+        onUsage: (call: CallUsage) => {
+          addUsage(used, call);
+          addUsage((run.usage ??= emptyUsage()), call);
+          addUsage(((run.agentUsage ??= {})[agent] ??= emptyUsage()), call);
+          model = call.model;
+          notify();
+        },
+        activity: { app: app.id, agent },
+      });
     });
     text = (res && res.text) || text;
   } catch (e) {

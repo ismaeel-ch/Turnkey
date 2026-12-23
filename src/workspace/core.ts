@@ -694,6 +694,18 @@ export function setOffline(v: boolean) {
   commit();
   netChanged();
 }
+/**
+ * Resolves once it is known whether a model can be reached (the check at start takes a moment), or after `maxMs`.
+ * Anything that picks between the model and a saved build for the visitor waits for this, so a fast first tap does
+ * not get a saved build on a site where the model answers.
+ */
+export function liveKnown(maxMs = 12000): Promise<void> {
+  return new Promise((resolve) => {
+    const started = Date.now();
+    const look = () => (U.live !== 'unknown' || Date.now() - started >= maxMs ? resolve() : void setTimeout(look, 150));
+    look();
+  });
+}
 export function setLive(v: boolean) {
   // what the owner wants. Whether Live is on right now also depends on the connection.
   if (v && !online()) return toast('You are offline. Live needs internet, and switches itself on when you reconnect.', 'warning');

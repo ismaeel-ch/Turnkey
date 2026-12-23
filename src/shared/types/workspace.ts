@@ -535,7 +535,15 @@ export interface ViewState {
   calls: number;
   savedAt: number;
   /** the Home tab: the sentence being typed, a note under it, and the interview that follows "Continue" */
-  home: { text: string; note: string; interview?: Interview | null };
+  home: {
+    text: string;
+    note: string;
+    interview?: Interview | null;
+    /** the saved build that stands in when no model can be reached and none matches the sentence (set by the start page) */
+    fallback?: string | null;
+  };
+  /** the start page (/start), while it is open */
+  start?: StartForm | null;
   /** the handoff being animated between stations, per app */
   handoff: Dict<number | null>;
   chatDraft: Dict<string>;
@@ -653,6 +661,14 @@ export interface OnboardingForm {
   pick: string;
   tour: boolean;
   err: string;
+}
+
+/** The start page: the team picked, the sentence typed, a note under it, and whether "Build my app" was pressed. */
+export interface StartForm {
+  team: string;
+  text: string;
+  note: string;
+  busy: boolean;
 }
 
 /** The sign-in form, or the new-account form when `create` is on. */

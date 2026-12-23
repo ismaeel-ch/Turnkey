@@ -10,6 +10,7 @@
 import { limiter, lightLimiter, lightLimitsFrom, limitsFrom } from '@/server/guard/limits';
 import { spentToday } from '@/server/llm/usage';
 import { refuseVerdict, visitorKey } from '@/server/guard/http';
+import { passFrom, seatOf } from '@/server/guard/pass';
 import { EFFORT_BY_TIER, backendLabel, LlmError, resolveProvider, usageTotals, type Provider } from '@/server/llm';
 import pkg from '../../../../package.json';
 import { withRequestLog } from '@/server/log';
@@ -37,6 +38,8 @@ async function get(request: Request) {
     spend: usageTotals(),
     // Dollars spent today (UTC) on this instance, beside the daily cap that stops live calls when reached.
     today: { spentUsd: Math.round(spentToday() * 1e4) / 1e4, capUsd: limitsFrom().dailySpendUsd },
+    // Whether an event pass is open (src/server/guard/pass.ts) and whether this browser holds a seat. Never the code.
+    pass: { open: !!passFrom(), seat: !!seatOf(request) },
     time: new Date().toISOString(),
   };
 

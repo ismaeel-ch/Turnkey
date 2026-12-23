@@ -41,6 +41,7 @@ import {
   fmtBytes,
   freshState,
   freshView,
+  liveKnown,
   loadState,
   me,
   modeNow,
@@ -91,6 +92,7 @@ import { TEAMS } from './team';
 import { TESTS, runTestsSync, suiteOf } from './tests';
 import { FLOW, isDark } from './flow';
 import { AFTER_BUILD, beginInterview } from './interview';
+import { START_PATH } from '@/shared/start';
 import { LIVE, RUNS, STATIONS, deleteApp, resumeInterrupted, runBuild, startBuild, stopRun } from './line';
 import type { PlanSpec } from '@/shared/plan/types';
 /** The Planner is loaded on first use, so only its types are imported here. */
@@ -187,13 +189,26 @@ function startSample(o: OnboardingForm) {
 }
 /** "Describe your own" on the first screen: the demo account, then the home screen's prompt. */
 function describeOwn(o: OnboardingForm) {
-  finishOnboarding({ ...o, name: 'Demo user', user: 'demo', pass: 'demo', demo: U.live !== 'ready', pick: '', tour: false });
+  // Demo when no model answers here. The check for one takes a moment at start, so a fast tap is settled when it answers.
+  const checking = U.live === 'unknown';
+  finishOnboarding({ ...o, name: 'Demo user', user: 'demo', pass: 'demo', demo: U.live === 'none', pick: '', tour: false });
+  if (checking)
+    void liveKnown().then(() => {
+      if (U.live === 'ready' || S.settings.demo) return;
+      S.settings.demo = true;
+      commit();
+    });
   void engineReady.then(() =>
     setTimeout(() => {
       const el = document.getElementById('home-prompt');
       if (el) el.focus();
     }, 300),
   );
+}
+/** The start page's way in: the demo account if this browser has none yet. Resolves once apps can be built. */
+function enterFromStart(): Promise<void> {
+  if (!S.onboarded) finishOnboarding({ ...obForm(), name: 'Demo user', user: 'demo', pass: 'demo', demo: false, pick: '', tour: false });
+  return engineReady;
 }
 /** Once the welcome screen is up: start the engine, and do what a button on the server's welcome screen asked for. */
 function welcomeShown() {
@@ -1884,7 +1899,7 @@ function RootInner() {
     if (drawn) bootScreenDone();
   }, [drawn]);
   if (!drawn) return null;
-  if (U.boot === 'loading' && !welcomeFirst())
+  if (U.boot === 'loading' && !welcomeFirst() && !U.start)
     return (
       <div className="splash">
         <Logo size={44} />
@@ -1909,6 +1924,14 @@ function RootInner() {
         </Btn>
       </div>
     );
+  // the start page (/start) shows at once, in place of the welcome or the workspace, until "Build my app"
+  if (U.start)
+    return [
+      <Suspense key="start" fallback={null}>
+        <StartScreen enter={enterFromStart} shown={startEngineAfterPaint} />
+      </Suspense>,
+      <Toasts key="toasts" />,
+    ];
   if (U.solo && S.apps[U.solo.app]) return [<SoloShell key="solo" />, <DialogHost key="dlg" />, <Toasts key="toasts" />];
   return [
     !S.onboarded ? <Onboarding key="ob" /> : !S.session || !me() ? <SignIn key="si" /> : <Shell key="shell" />,
@@ -1921,6 +1944,8 @@ function RootInner() {
     <Toasts key="toasts" />,
   ];
 }
+/** The start page is loaded only for its own address, so it stays out of the first page load. */
+const StartScreen = lazy(() => import('./start-ui').then((m) => ({ default: m.StartScreen })));
 const DARK_MQ = '(prefers-color-scheme: dark)';
 function onSchemeChange(cb: () => void) {
   if (!window.matchMedia) return () => {};
@@ -1996,6 +2021,9 @@ export function boot() {
   loadState();
   stateLoaded = true;
   if (S.onboarded) takeBootIntent(); // a button on a welcome screen that should not have shown
+  // /start is its own first screen. Someone who signed out of their account here signs in first, as anywhere else.
+  if (location.pathname.replace(/\/$/, '') === START_PATH && (!S.onboarded || me()))
+    U.start = { team: '', text: '', note: '', busy: false };
   noteWelcomed(!!S.onboarded);
   applyTheme();
   if (!S.shared) S.shared = {};

@@ -35,6 +35,7 @@ export const RESERVED = new Set([
   'share',
   'shared',
   'spike',
+  'start',
   'turnkey',
   'vendor',
   'icons',

@@ -5,7 +5,7 @@
  * budget, bad_request, too_large, forbidden.
  */
 import type { z } from 'zod';
-import { visitorOf } from './limits';
+import { whoOf } from './pass';
 
 export type ErrorCode = 'not_configured' | 'rate_limited' | 'budget' | 'bad_request' | 'too_large' | 'forbidden';
 
@@ -44,9 +44,12 @@ export async function parseBody<T extends z.ZodType>(
   return { ok: true, data: parsed.data };
 }
 
-/** The key one visitor is counted under: their address, shortened so a forged header cannot grow the counters. */
+/**
+ * The key one visitor is counted under: their seat when they came in with an event pass (src/server/guard/pass.ts),
+ * else their address. Shortened so a forged header cannot grow the counters.
+ */
 export function visitorKey(request: Request): string {
-  return visitorOf(request).slice(0, 64);
+  return whoOf(request).slice(0, 64);
 }
 
 /**
